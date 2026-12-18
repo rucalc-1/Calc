@@ -6,32 +6,74 @@
 <title>Калькулятор расходов на жильё в России</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;max-width:780px;margin:20px auto;padding:0 12px;background:#eef4fb;color:#111;position:relative}
-h1{font-size:1.35rem;margin:.5rem 0}
-.header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:nowrap;margin:10px 0 4px}
-.header-row h1{font-size:clamp(1.02rem,4vw,1.35rem);margin:0;line-height:1.2}
+body{font-family:system-ui,sans-serif;max-width:780px;margin:18px auto;padding:0 12px;background:#eef4fb;color:#111;position:relative}
+
+.header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 10px}
+.header-text{flex:1 1 auto;min-width:0}
+.header-text h1{font-size:clamp(1.05rem,4vw,1.35rem);margin:0 0 4px;line-height:1.2}
+.header-text .subtitle{margin:0;font-size:clamp(.82rem,2.6vw,.92rem);color:#475569;line-height:1.3}
 .header-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0}
 .news-btn{margin:0;padding:5px 10px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:clamp(.68rem,2.3vw,.82rem);font-weight:600;cursor:pointer;white-space:nowrap;line-height:1.2;text-align:center}
 .news-btn:hover,.news-btn:active{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
 .news-btn.alt{border-color:#fde68a;background:#fffbeb;color:#b45309}
 .news-btn.alt:hover,.news-btn.alt:active{background:#fef3c7;color:#92400e;border-color:#fcd34d}
 .news-btn .short{display:none}
+
+/* Верхний и нижний рисунки */
+.art-banner{
+  width:100%;
+  margin:10px 0 12px;
+  border-radius:12px;
+  overflow:hidden;
+  border:1px solid #dbeafe;
+  background:#f8fbff;
+  box-shadow:0 2px 8px rgba(15,23,42,.05);
+  position:relative;
+  z-index:1;
+}
+.art-banner svg{display:block;width:100%;height:auto}
+.art-bottom{margin:14px 0 10px}
+
 .card,.result{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.07);margin-bottom:12px;position:relative;z-index:1}
-label{display:block;margin:8px 0 4px;font-weight:500;font-size:.92rem}
+label{display:block;margin:8px 0 4px;padding-left:6px;font-weight:500;font-size:.92rem}
 input,select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff}
-.row{display:flex;gap:10px}.row>div{flex:1}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
 button{margin-top:10px;padding:9px 16px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:.98rem;cursor:pointer}
 button:hover{background:#1d4ed8}
 .gray{background:#e5e7eb;color:#111}.gray:hover{background:#d1d5db}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.status{font-size:.88rem;color:#16a34a}
+
+/* Нижние кнопки: равномерно по ширине, на малом экране в 2 ряда */
+.actions{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-top:14px;
+  align-items:center;
+}
+.actions button{
+  margin:0;
+  width:100%;
+  padding:9px 6px;
+  font-size:.93rem;
+  text-align:center;
+  white-space:nowrap;
+}
+#saveStatus{
+  grid-column:1 / -1;
+  text-align:center;
+  min-height:1.1em;
+  font-size:.88rem;
+  color:#16a34a;
+}
+
 .result{margin-top:16px;font-size:1.02rem;line-height:1.55;min-height:20px}
 .note{font-size:.82rem;color:#64748b;margin-top:8px;line-height:1.35;position:relative;z-index:1}
 .hidden{display:none!important}
-.label-row{display:flex;align-items:center;gap:6px;margin:8px 0 4px}
-.label-row label{margin:0}
-.help-btn{width:28px;height:28px;padding:0;margin:0;border-radius:50%;border:1px solid #cbd5e1;background:#f1f5f9;color:#64748b;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.label-row{display:flex;align-items:center;gap:6px;margin:8px 0 4px;padding-left:6px;min-height:28px}
+.label-row label{margin:0;padding-left:0}
+.help-btn{width:26px;height:26px;padding:0;margin:0;border-radius:50%;border:1px solid #cbd5e1;background:#f1f5f9;color:#64748b;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .help-btn:hover,.help-btn:active{background:#e2e8f0;color:#0f172a;border-color:#94a3b8}
+
 #pageWrap{position:relative;z-index:2;transition:filter .15s,opacity .15s}
 #pageWrap.blur{filter:blur(3px);opacity:.7;pointer-events:none;user-select:none}
 .modal,.help-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(15,23,42,.38)}
@@ -52,16 +94,22 @@ button:hover{background:#1d4ed8}
 .modal-buttons button{margin:0;width:100%}
 .btn-secondary{background:#e5e7eb;color:#111}
 #jsDiag{display:none;background:#fee2e2;color:#991b1b;padding:10px;margin:8px auto;border:1px solid #f87171;border-radius:8px;font-size:13px;position:relative;z-index:3}
-.bg-art{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.bg-art svg{width:100%;height:100%;min-width:900px;min-height:700px}
-@media(max-width:560px){.row{flex-direction:column;gap:0}}
+
+@media(max-width:560px){
+  .row{flex-direction:column;gap:0}
+  .actions{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:480px){
   .header-row{gap:8px}
   .news-btn{padding:4px 8px}
   .news-btn .full{display:none}
   .news-btn .short{display:inline}
 }
-@media print{body{background:#fff;margin:0;max-width:none}.card,.result{box-shadow:none;border:1px solid #ddd}.actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.bg-art{display:none!important}}
+@media print{
+  body{background:#fff;margin:0;max-width:none}
+  .card,.result{box-shadow:none;border:1px solid #ddd}
+  .actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.art-banner{display:none!important}
+}
 </style>
 
 <script>
@@ -197,146 +245,187 @@ window.calculate=calculate;window.saveData=saveData;window.clearSaved=clearSaved
 </head>
 <body>
 
-<div class="bg-art" aria-hidden="true">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#93c5fd" stroke-width="1"/>
-    </pattern>
-  </defs>
-  <rect width="1200" height="900" fill="#f8fbff"/>
-  <rect width="1200" height="900" fill="url(#grid)" opacity=".45"/>
-  <g stroke="#64748b" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="260" y="180" width="680" height="420" stroke-width="4"/>
-    <line x1="500" y1="180" x2="500" y2="420"/>
-    <line x1="500" y1="420" x2="260" y2="420"/>
-    <line x1="740" y1="180" x2="740" y2="600"/>
-    <line x1="740" y1="390" x2="940" y2="390"/>
-    <path d="M 500 330 A 70 70 0 0 1 570 400"/>
-    <line x1="500" y1="330" x2="500" y2="400"/>
-    <path d="M 740 470 A 70 70 0 0 0 810 540"/>
-    <line x1="740" y1="470" x2="810" y2="470"/>
-    <line x1="330" y1="180" x2="420" y2="180" stroke-width="6"/>
-    <line x1="560" y1="180" x2="680" y2="180" stroke-width="6"/>
-    <line x1="260" y1="260" x2="260" y2="360" stroke-width="6"/>
-    <line x1="940" y1="240" x2="940" y2="330" stroke-width="6"/>
-    <line x1="840" y1="600" x2="920" y2="600" stroke-width="6"/>
-  </g>
-  <g stroke="#94a3b8" stroke-width="1.5">
-    <line x1="260" y1="140" x2="940" y2="140"/>
-    <line x1="260" y1="132" x2="260" y2="148"/>
-    <line x1="940" y1="132" x2="940" y2="148"/>
-    <line x1="210" y1="180" x2="210" y2="600"/>
-    <line x1="202" y1="180" x2="218" y2="180"/>
-    <line x1="202" y1="600" x2="218" y2="600"/>
-  </g>
-  <g fill="#64748b" font-family="monospace" font-size="16">
-    <text x="570" y="132">8.40 м</text>
-    <text x="120" y="400" transform="rotate(-90 120 400)">5.20 м</text>
-    <text x="300" y="230">КУХНЯ</text>
-    <text x="800" y="250">ЗАЛ</text>
-    <text x="300" y="520">СПАЛЬНЯ</text>
-    <text x="800" y="520">КАБИНЕТ</text>
-  </g>
-  <g transform="translate(80 680) rotate(-18)">
-    <rect x="0" y="0" width="520" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-    <g stroke="#b45309" stroke-width="1.5">
-      <line x1="20" y1="0" x2="20" y2="18"/><line x1="40" y1="0" x2="40" y2="12"/>
-      <line x1="60" y1="0" x2="60" y2="18"/><line x1="80" y1="0" x2="80" y2="12"/>
-      <line x1="100" y1="0" x2="100" y2="22"/><line x1="120" y1="0" x2="120" y2="12"/>
-      <line x1="140" y1="0" x2="140" y2="18"/><line x1="160" y1="0" x2="160" y2="12"/>
-      <line x1="180" y1="0" x2="180" y2="18"/><line x1="200" y1="0" x2="200" y2="22"/>
-      <line x1="220" y1="0" x2="220" y2="12"/><line x1="240" y1="0" x2="240" y2="18"/>
-      <line x1="260" y1="0" x2="260" y2="12"/><line x1="280" y1="0" x2="280" y2="18"/>
-      <line x1="300" y1="0" x2="300" y2="22"/><line x1="320" y1="0" x2="320" y2="12"/>
-      <line x1="340" y1="0" x2="340" y2="18"/><line x1="360" y1="0" x2="360" y2="12"/>
-      <line x1="380" y1="0" x2="380" y2="18"/><line x1="400" y1="0" x2="400" y2="22"/>
-    </g>
-  </g>
-  <g transform="translate(760 610) rotate(-34)">
-    <rect x="0" y="0" width="300" height="32" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
-    <rect x="0" y="0" width="42" height="32" fill="#f87171" stroke="#991b1b" stroke-width="2"/>
-    <rect x="42" y="0" width="12" height="32" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
-    <polygon points="300,0 344,16 300,32" fill="#fcd34d" stroke="#b45309" stroke-width="2"/>
-    <polygon points="330,11 344,16 330,21" fill="#334155"/>
-  </g>
-</svg>
-</div>
-
 <div id="jsDiag"></div>
 
 <div id="pageWrap">
-<div class="header-row">
-  <h1>Калькулятор расходов на жильё</h1>
-  <div class="header-btns">
-    <button type="button" id="btnNews" class="news-btn"><span class="full">Нововведения ЖКХ 2027</span><span class="short">ЖКХ 2027</span></button>
-    <button type="button" id="btnCost" class="news-btn alt"><span class="full">Удорожание жилья и земли 2027</span><span class="short">Удорожание 2027</span></button>
+  <!-- Шапка: заголовок и подзаголовок слева, кнопки справа одна под другой -->
+  <div class="header-row">
+    <div class="header-text">
+      <h1>Калькулятор расходов на жильё</h1>
+      <p class="subtitle">Сравните ежемесячные и годовые расходы для квартиры и частного дома.</p>
+    </div>
+    <div class="header-btns">
+      <button type="button" id="btnNews" class="news-btn"><span class="full">Нововведения ЖКХ 2027</span><span class="short">ЖКХ 2027</span></button>
+      <button type="button" id="btnCost" class="news-btn alt"><span class="full">Удорожание жилья и земли 2027</span><span class="short">Удорожание 2027</span></button>
+    </div>
   </div>
-</div>
-<p>Сравните ежемесячные и годовые расходы для квартиры и частного дома.</p>
 
-<div class="card">
-<label for="type">Тип жилья</label>
-<select id="type"><option value="flat">Квартира</option><option value="house">Частный дом</option></select>
+  <!-- Верхняя часть чертежа (всегда сверху под названием) -->
+  <div class="art-banner art-top" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 108" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="gridTop" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#bfdbfe" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="760" height="108" fill="#f8fbff"/>
+      <rect width="760" height="108" fill="url(#gridTop)" opacity=".55"/>
+      <!-- План помещения -->
+      <g stroke="#64748b" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="34" y="22" width="240" height="64"/>
+        <line x1="114" y1="22" x2="114" y2="86"/>
+        <line x1="194" y1="22" x2="194" y2="86"/>
+        <path d="M 114 58 A 16 16 0 0 1 130 74"/>
+        <line x1="114" y1="58" x2="114" y2="74"/>
+        <line x1="58" y1="22" x2="82" y2="22" stroke-width="5"/>
+        <line x1="220" y1="22" x2="244" y2="22" stroke-width="5"/>
+      </g>
+      <g fill="#64748b" font-family="monospace" font-size="10">
+        <text x="48" y="44">КУХНЯ</text>
+        <text x="126" y="44">ЗАЛ</text>
+        <text x="204" y="44">СПАЛЬНЯ</text>
+        <text x="98" y="103">8.40 м</text>
+      </g>
+      <g stroke="#94a3b8" stroke-width="1.2">
+        <line x1="34" y1="96" x2="274" y2="96"/>
+        <line x1="34" y1="92" x2="34" y2="100"/>
+        <line x1="274" y1="92" x2="274" y2="100"/>
+      </g>
+      <!-- Линейка справа -->
+      <g transform="translate(330 32) rotate(-5)">
+        <rect x="0" y="0" width="380" height="40" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+        <g stroke="#b45309" stroke-width="1.3">
+          <line x1="18" y1="0" x2="18" y2="13"/><line x1="36" y1="0" x2="36" y2="9"/>
+          <line x1="54" y1="0" x2="54" y2="13"/><line x1="72" y1="0" x2="72" y2="9"/>
+          <line x1="90" y1="0" x2="90" y2="16"/><line x1="108" y1="0" x2="108" y2="9"/>
+          <line x1="126" y1="0" x2="126" y2="13"/><line x1="144" y1="0" x2="144" y2="9"/>
+          <line x1="162" y1="0" x2="162" y2="13"/><line x1="180" y1="0" x2="180" y2="16"/>
+          <line x1="198" y1="0" x2="198" y2="9"/><line x1="216" y1="0" x2="216" y2="13"/>
+          <line x1="234" y1="0" x2="234" y2="9"/><line x1="252" y1="0" x2="252" y2="13"/>
+          <line x1="270" y1="0" x2="270" y2="16"/><line x1="288" y1="0" x2="288" y2="9"/>
+          <line x1="306" y1="0" x2="306" y2="13"/><line x1="324" y1="0" x2="324" y2="9"/>
+          <line x1="342" y1="0" x2="342" y2="13"/><line x1="360" y1="0" x2="360" y2="16"/>
+        </g>
+        <text x="14" y="30" fill="#92400e" font-family="monospace" font-size="10">1  2  3  4  5  6  7  8  9  10  11  12  13  14  15  16  17  18  19  20 см</text>
+      </g>
+    </svg>
+  </div>
 
-<div class="label-row"><label for="area">Площадь, м²</label><button type="button" class="help-btn" data-help="area">?</button></div>
-<input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
+  <div class="card">
+    <!-- Тип жилья и площадь в две половины для симметрии -->
+    <div class="row">
+      <div>
+        <div class="label-row"><label for="type">Тип жилья</label></div>
+        <select id="type"><option value="flat">Квартира</option><option value="house">Частный дом</option></select>
+      </div>
+      <div>
+        <div class="label-row"><label for="area">Площадь, м²</label><button type="button" class="help-btn" data-help="area">?</button></div>
+        <input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
 
-<div class="row">
-<div><div class="label-row"><label for="cadastral">Кадастровая стоимость, ₽</label><button type="button" class="help-btn" data-help="cad">?</button></div><input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off"></div>
-<div><div class="label-row"><label for="propertyRate">Ставка налога, %</label><button type="button" class="help-btn" data-help="rate">?</button></div><input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off"></div>
-</div>
+    <div class="row" style="margin-top:8px">
+      <div>
+        <div class="label-row"><label for="cadastral">Кадастровая стоимость, ₽</label><button type="button" class="help-btn" data-help="cad">?</button></div>
+        <input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off">
+      </div>
+      <div>
+        <div class="label-row"><label for="propertyRate">Ставка налога, %</label><button type="button" class="help-btn" data-help="rate">?</button></div>
+        <input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
 
-<div class="row" style="margin-top:8px">
-<div><div class="label-row"><label for="benefitPercent">Льгота, % (если есть)</label><button type="button" class="help-btn" data-help="ben">?</button></div><input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off"></div>
-<div><div class="label-row"><label for="prevTax">Налог за прошлый год, ₽</label><button type="button" class="help-btn" data-help="prev">?</button></div><input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off"></div>
-</div>
+    <div class="row" style="margin-top:8px">
+      <div>
+        <div class="label-row"><label for="benefitPercent">Льгота, % (если есть)</label><button type="button" class="help-btn" data-help="ben">?</button></div>
+        <input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off">
+      </div>
+      <div>
+        <div class="label-row"><label for="prevTax">Налог за прошлый год, ₽</label><button type="button" class="help-btn" data-help="prev">?</button></div>
+        <input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
 
-<div id="flatBlock" style="margin-top:12px">
-<div class="label-row"><label>Содержание жилья</label><button type="button" class="help-btn" data-help="maint">?</button></div>
-<div class="row">
-<div><label for="maintenanceMonthly">Общая сумма за месяц, ₽</label><input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off"></div>
-<div><label for="maintenanceRate">Ставка, ₽/м²</label><input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off"></div>
-</div>
-<div class="label-row"><label>Капремонт</label><button type="button" class="help-btn" data-help="cap">?</button></div>
-<div class="row">
-<div><label for="capitalMonthly">Общая сумма за месяц, ₽</label><input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off"></div>
-<div><label for="capitalRate">Ставка, ₽/м²</label><input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off"></div>
-</div>
-</div>
+    <div id="flatBlock" style="margin-top:12px">
+      <div class="label-row"><label>Содержание жилья</label><button type="button" class="help-btn" data-help="maint">?</button></div>
+      <div class="row">
+        <div><label for="maintenanceMonthly">Общая сумма за месяц, ₽</label><input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="maintenanceRate">Ставка, ₽/м²</label><input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="label-row"><label>Капремонт</label><button type="button" class="help-btn" data-help="cap">?</button></div>
+      <div class="row">
+        <div><label for="capitalMonthly">Общая сумма за месяц, ₽</label><input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="capitalRate">Ставка, ₽/м²</label><input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </div>
 
-<div id="houseBlock" class="hidden" style="margin-top:12px">
-<label for="landTax">Земельный налог, ₽/год</label>
-<input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
-</div>
+    <div id="houseBlock" class="hidden" style="margin-top:12px">
+      <label for="landTax">Земельный налог, ₽/год</label>
+      <input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
+    </div>
 
-<div class="actions">
-<button id="btnCalc">Рассчитать</button>
-<button id="btnPrint" class="gray">Печать / PDF</button>
-<button id="btnSave" class="gray">Сохранить данные</button>
-<button id="btnClear" class="gray">Очистить сохранение</button>
-<span id="saveStatus" class="status"></span>
-</div>
-</div>
+    <div class="actions">
+      <button id="btnCalc">Рассчитать</button>
+      <button id="btnPrint" class="gray">Печать / PDF</button>
+      <button id="btnSave" class="gray">Сохранить данные</button>
+      <button id="btnClear" class="gray">Очистить сохранение</button>
+      <span id="saveStatus" class="status"></span>
+    </div>
+  </div>
+  <div class="card result" id="result"></div>
 
-<div class="card result" id="result"></div>
+  <p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
 
-<p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
+  <!-- Нижняя часть чертежа (всегда внизу) -->
+  <div class="art-banner art-bottom" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 96" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="gridBot" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#bfdbfe" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="760" height="96" fill="#f8fbff"/>
+      <rect width="760" height="96" fill="url(#gridBot)" opacity=".55"/>
+      <!-- Размерные линии слева -->
+      <g stroke="#94a3b8" stroke-width="1.4">
+        <line x1="40" y1="30" x2="40" y2="68"/>
+        <line x1="34" y1="30" x2="46" y2="30"/>
+        <line x1="34" y1="68" x2="46" y2="68"/>
+        <line x1="40" y1="49" x2="250" y2="49" stroke-dasharray="5 4"/>
+      </g>
+      <text x="54" y="45" fill="#64748b" font-family="monospace" font-size="12">5.20 м</text>
+      <text x="54" y="64" fill="#2563eb" font-family="monospace" font-size="12">S = 69.3 м²</text>
+      <!-- Карандаш -->
+      <g transform="translate(300 38) rotate(-14)">
+        <rect x="0" y="0" width="260" height="26" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+        <rect x="0" y="0" width="36" height="26" fill="#f87171" stroke="#991b1b" stroke-width="1.6"/>
+        <rect x="36" y="0" width="10" height="26" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3"/>
+        <polygon points="260,0 298,13 260,26" fill="#fcd34d" stroke="#b45309" stroke-width="1.8"/>
+        <polygon points="286,9 298,13 286,17" fill="#334155"/>
+      </g>
+      <!-- Небольшой фрагмент плана справа -->
+      <g stroke="#64748b" fill="none" stroke-width="2" transform="translate(610 18)">
+        <rect x="0" y="0" width="110" height="58"/>
+        <line x1="52" y1="0" x2="52" y2="58"/>
+        <path d="M 52 34 A 12 12 0 0 1 64 46"/>
+      </g>
+    </svg>
+  </div>
 </div>
 
 <div id="helpModal" class="help-modal hidden">
-<div class="help-content">
-<div class="help-head"><h2 id="helpTitle"></h2><button type="button" id="btnZoom" class="zoom-btn">Увеличить текст</button></div>
-<div id="helpBody" class="help-scroll"></div>
-<button type="button" id="helpClose" class="help-close">Понятно</button>
-</div>
+  <div class="help-content">
+    <div class="help-head"><h2 id="helpTitle"></h2><button type="button" id="btnZoom" class="zoom-btn">Увеличить текст</button></div>
+    <div id="helpBody" class="help-scroll"></div>
+    <button type="button" id="helpClose" class="help-close">Понятно</button>
+  </div>
 </div>
 
 <div id="modal" class="modal hidden">
-<div class="modal-content">
-<p id="modalText"></p>
-<div class="modal-buttons"><button id="btnKeepMonthly"></button><button id="btnKeepRate" class="btn-secondary"></button></div>
-</div>
+  <div class="modal-content">
+    <p id="modalText"></p>
+    <div class="modal-buttons"><button id="btnKeepMonthly"></button><button id="btnKeepRate" class="btn-secondary"></button></div>
+  </div>
 </div>
 </body>
 </html>
