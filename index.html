@@ -17,11 +17,36 @@
     .result { margin-top: 20px; font-size: 1.05rem; line-height: 1.6; }
     .result strong { font-size: 1.15rem; }
     .note { font-size: .85rem; color: #666; margin-top: 12px; line-height: 1.4; }
-    .hint { font-size: .8rem; color: #666; margin-top: 4px; }
 
     .hidden { display: none !important; }
 
-    /* Модальное окно выбора */
+    /* Строка с label + кнопка "?" */
+    .label-row { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; }
+    .label-row label { margin: 0; }
+    .help-btn {
+      flex: 0 0 auto;
+      width: 20px; height: 20px;
+      margin: 0; padding: 0;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .help-btn:hover,
+    .help-btn:focus-visible {
+      background: #e2e8f0;
+      color: #0f172a;
+      border-color: #94a3b8;
+      outline: none;
+    }
+
+    /* Оверлей выбора при конфликте */
     .modal {
       position: fixed; inset: 0; background: rgba(0,0,0,.45);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -35,6 +60,33 @@
     .modal-buttons button { margin: 0; padding: 10px 14px; width: 100%; text-align: center; }
     .btn-secondary { background: #e5e7eb; color: #111; }
     .btn-secondary:hover { background: #d1d5db; }
+
+    /* Оверлей справки с размытием фона */
+    .help-modal {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(15, 23, 42, .35);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .help-content {
+      background: #fff; border-radius: 14px; padding: 22px; max-width: 560px; width: 100%;
+      max-height: 85vh; overflow-y: auto;
+      box-shadow: 0 16px 40px rgba(0,0,0,.25);
+    }
+    .help-content h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    .help-content p { margin: 0 0 10px; line-height: 1.5; font-size: .95rem; }
+    .help-content ul { margin: 0 0 12px; padding-left: 20px; line-height: 1.5; font-size: .95rem; }
+    .help-content li { margin-bottom: 6px; }
+    .help-content a { color: #2563eb; text-decoration: none; }
+    .help-content a:hover { text-decoration: underline; }
+    .help-close {
+      margin-top: 6px; width: 100%;
+      padding: 10px 14px;
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      font-size: 1rem; cursor: pointer;
+    }
+    .help-close:hover { background: #1d4ed8; }
 
     @media (max-width: 560px) {
       .row { flex-direction: column; gap: 0; }
@@ -55,30 +107,39 @@
     <label for="area">Площадь, м²</label>
     <input type="number" id="area" value="69" min="1" inputmode="numeric">
 
-    <label>Налог на имущество (кадастровая стоимость)</label>
     <div class="row">
       <div>
-        <label for="cadastral">Кадастровая стоимость, ₽</label>
+        <div class="label-row">
+          <label for="cadastral">Кадастровая стоимость, ₽</label>
+          <button type="button" class="help-btn" data-help="cadastral" aria-label="Справка: кадастровая стоимость">?</button>
+        </div>
         <input type="number" id="cadastral" value="3000000" min="0" step="10000" inputmode="numeric">
       </div>
       <div>
-        <label for="propertyRate">Ставка налога, %</label>
+        <div class="label-row">
+          <label for="propertyRate">Ставка налога, %</label>
+          <button type="button" class="help-btn" data-help="rate" aria-label="Справка: ставка налога">?</button>
+        </div>
         <input type="number" id="propertyRate" value="0.3" min="0" max="2.5" step="0.01" inputmode="decimal">
       </div>
     </div>
-    <div class="hint">Для Самары — 0,3%. Базовая федеральная — 0,1%. Уточняйте ставку вашего муниципалитета.</div>
 
     <div class="row" style="margin-top: 10px;">
       <div>
-        <label for="benefitPercent">Льгота, % (если есть)</label>
+        <div class="label-row">
+          <label for="benefitPercent">Льгота, % (если есть)</label>
+          <button type="button" class="help-btn" data-help="benefit" aria-label="Справка: льгота">?</button>
+        </div>
         <input type="number" id="benefitPercent" value="0" min="0" max="100" step="1" inputmode="numeric">
       </div>
       <div>
-        <label for="prevTax">Налог за прошлый год, ₽ (необязательно)</label>
-        <input type="number" id="prevTax" min="0" step="1" placeholder="для лимита +10%" inputmode="decimal">
+        <div class="label-row">
+          <label for="prevTax">Налог за прошлый год, ₽</label>
+          <button type="button" class="help-btn" data-help="prevTax" aria-label="Справка: налог за прошлый год">?</button>
+        </div>
+        <input type="number" id="prevTax" min="0" step="1" placeholder="необязательно" inputmode="decimal">
       </div>
     </div>
-    <div class="hint">Вычет: 20 м² для квартиры, 50 м² для дома. Если указан прошлый налог, рост ограничивается 10% в год (ст. 408 НК РФ).</div>
 
     <div id="flatBlock" style="margin-top: 14px;">
       <label>Содержание жилья</label>
@@ -117,11 +178,11 @@
   <div class="card result" id="result"></div>
 
   <p class="note">
-    Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС (сервис «Справочная информация о ставках и льготах»).
+    Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС.
     Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом.
   </p>
 
-  <!-- Модальное окно выбора -->
+  <!-- Окно выбора при конфликте -->
   <div id="modal" class="modal hidden">
     <div class="modal-content">
       <p id="modalText"></p>
@@ -132,7 +193,100 @@
     </div>
   </div>
 
+  <!-- Окно справки -->
+  <div id="helpModal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-content">
+      <h2 id="helpTitle"></h2>
+      <div id="helpBody"></div>
+      <button type="button" class="help-close" id="helpClose">Понятно</button>
+    </div>
+  </div>
+
   <script>
+    /* ---------- Справка ---------- */
+    const helpData = {
+      cadastral: {
+        title: 'Кадастровая стоимость',
+        html: `
+          <p>Это стоимость объекта, определённая государственной кадастровой оценкой и внесённая в ЕГРН. Именно от неё считается налог на имущество, а не от рыночной цены.</p>
+          <p><strong>Где посмотреть:</strong></p>
+          <ul>
+            <li><a href="https://rosreestr.gov.ru/wps/portal/online_request" target="_blank" rel="noopener">Сервис Росреестра «Справочная информация по объектам недвижимости online»</a> — по адресу или кадастровому номеру.</li>
+            <li><a href="https://nspd.gov.ru/map" target="_blank" rel="noopener">Национальная система пространственных данных (НСПД)</a> — публичная кадастровая карта.</li>
+            <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Госуслуги</a> — заказ выписки из ЕГРН о кадастровой стоимости.</li>
+          </ul>
+          <p>Справочные сервисы показывают цифру быстро, но официальным документом является выписка из ЕГРН. Если стоимость явно завышена, её можно оспорить через комиссию или суд с отчётом независимого оценщика.</p>
+        `
+      },
+      rate: {
+        title: 'Ставка налога на имущество',
+        html: `
+          <p>Базовая федеральная ставка для жилых домов, квартир, комнат, гаражей — <strong>0,1%</strong> от налоговой базы (ст. 406 НК РФ). Муниципалитеты вправе устанавливать свои ставки в пределах <strong>0–0,3%</strong> для жилья.</p>
+          <p>Для дорогой недвижимости (например, свыше 300 млн ₽) могут действовать повышенные ставки — до 2–2,5%.</p>
+          <p><strong>Где уточнить ставку вашего города:</strong></p>
+          <ul>
+            <li><a href="https://www.nalog.gov.ru/rn77/service/tax/" target="_blank" rel="noopener">Сервис ФНС «Справочная информация о ставках и льготах по имущественным налогам»</a>.</li>
+            <li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank" rel="noopener">Налоговый кодекс РФ, часть вторая (ст. 406)</a>.</li>
+          </ul>
+          <p>В Самаре для квартир действует ставка <strong>0,3%</strong>.</p>
+        `
+      },
+      benefit: {
+        title: 'Льгота по налогу',
+        html: `
+          <p>Льгота уменьшает уже рассчитанный налог. Указывайте процент освобождения: <strong>0%</strong> — льготы нет, <strong>100%</strong> — полное освобождение.</p>
+          <p>Федеральные льготы (ст. 407 НК РФ) предусмотрены, например, для пенсионеров, инвалидов I и II групп, инвалидов с детства, участников боевых действий и др. Местные власти могут устанавливать дополнительные льготы, в том числе для многодетных семей.</p>
+          <p><strong>Где проверить право на льготу:</strong></p>
+          <ul>
+            <li><a href="https://www.nalog.gov.ru/rn77/taxation/taxes/imuch/" target="_blank" rel="noopener">Раздел ФНС о налоге на имущество физических лиц</a>.</li>
+            <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Личный кабинет налогоплательщика на Госуслугах</a>.</li>
+          </ul>
+          <p>Если льгота уже учтена ФНС, в калькуляторе её указывать не нужно.</p>
+        `
+      },
+      prevTax: {
+        title: 'Налог за прошлый год и лимит роста',
+        html: `
+          <p>По ст. 408 НК РФ ежегодный рост начисленного налога ограничен коэффициентом <strong>1,1</strong>: сумма не может увеличиться более чем на <strong>10%</strong> по сравнению с предыдущим годом.</p>
+          <p>Если вы укажете налог за прошлый год, калькулятор проверит расчётную сумму и при необходимости ограничит её значением <code>прошлый × 1,1</code>. Если поле оставить пустым, лимит не применяется.</p>
+          <p><strong>Где посмотреть прошлое начисление:</strong></p>
+          <ul>
+            <li>В квитанции или налоговом уведомлении за прошлый год.</li>
+            <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Личный кабинет налогоплательщика</a> — раздел «Налоги».</li>
+            <li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank" rel="noopener">Налоговый кодекс РФ, часть вторая (ст. 408)</a>.</li>
+          </ul>
+        `
+      }
+    };
+
+    const helpModal = document.getElementById('helpModal');
+    const helpTitle = document.getElementById('helpTitle');
+    const helpBody = document.getElementById('helpBody');
+    const helpClose = document.getElementById('helpClose');
+
+    function openHelp(key) {
+      const item = helpData[key];
+      if (!item) return;
+      helpTitle.textContent = item.title;
+      helpBody.innerHTML = item.html;
+      helpModal.classList.remove('hidden');
+    }
+    function closeHelp() {
+      helpModal.classList.add('hidden');
+    }
+
+    document.querySelectorAll('.help-btn').forEach(btn => {
+      btn.addEventListener('click', () => openHelp(btn.dataset.help));
+    });
+    helpClose.addEventListener('click', closeHelp);
+    helpModal.addEventListener('click', (e) => {
+      if (e.target === helpModal) closeHelp();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !helpModal.classList.contains('hidden')) closeHelp();
+    });
+
+    /* ---------- Логика калькулятора ---------- */
     function hasValue(id) {
       const v = document.getElementById(id).value.trim();
       return v !== '' && Number(v) > 0;
@@ -236,13 +390,12 @@
       const prevTax = +document.getElementById('prevTax').value || 0;
       const landTax = +document.getElementById('landTax').value || 0;
 
-      // Налог на имущество
       const deduction = type === 'flat' ? 20 : 50;
       const taxableArea = Math.max(0, area - deduction);
       const taxableValue = area > 0 ? cadastral * (taxableArea / area) : 0;
 
-      let rawTax = taxableValue * (ratePercent / 100);
-      let afterBenefit = rawTax * (1 - Math.min(100, Math.max(0, benefitPercent)) / 100);
+      const rawTax = taxableValue * (ratePercent / 100);
+      const afterBenefit = rawTax * (1 - Math.min(100, Math.max(0, benefitPercent)) / 100);
 
       let finalTax = afterBenefit;
       let capApplied = false;
@@ -294,13 +447,4 @@
 
       const monthlyTotal = monthly + finalTax / 12;
 
-      document.getElementById('result').innerHTML = `
-        ${details}
-        <hr style="border:none; border-top:1px solid #eee; margin:12px 0;">
-        <p>Итого в месяц: <strong>${monthlyTotal.toFixed(0)} ₽</strong></p>
-        <p>Итого в год: <strong>${yearly.toFixed(0)} ₽</strong></p>
-      `;
-    }
-  </script>
-</body>
-        </html>
+      document.getElementById('result').in
