@@ -17,7 +17,8 @@
     .result { margin-top: 20px; font-size: 1.05rem; line-height: 1.6; }
     .result strong { font-size: 1.15rem; }
     .note { font-size: .85rem; color: #666; margin-top: 12px; }
-    .hidden { display: none; }
+
+    .hidden { display: none !important; }
 
     /* Модальное окно выбора */
     .modal {
@@ -106,13 +107,13 @@
   </div>
 
   <script>
-    // --- Утилита: число > 0 ---
+    // Проверка: поле заполнено положительным числом
     function hasValue(id) {
       const v = document.getElementById(id).value.trim();
       return v !== '' && Number(v) > 0;
     }
 
-    // --- Показ выбора при конфликте двух полей ---
+    // Показ окна выбора при конфликте
     function showChoiceModal(label, monthlyVal, rateVal, onKeepMonthly, onKeepRate) {
       document.getElementById('modalText').textContent =
         `Для «${label}» заполнены оба поля. Оставьте только один параметр — второе поле будет очищено.`;
@@ -135,7 +136,7 @@
       document.getElementById('modal').classList.remove('hidden');
     }
 
-    // --- Проверка пары и разрешение конфликта ---
+    // Разрешение конфликта пары полей
     function resolvePair(monthlyId, rateId, label, next) {
       if (hasValue(monthlyId) && hasValue(rateId)) {
         const mVal = document.getElementById(monthlyId).value.trim();
@@ -144,38 +145,30 @@
         showChoiceModal(
           label, mVal, rVal,
           () => {
-            // Оставляем сумму, очищаем ставку
             document.getElementById(rateId).value = '';
             if (next) next();
           },
           () => {
-            // Оставляем ставку, очищаем сумму
             document.getElementById(monthlyId).value = '';
             if (next) next();
           }
         );
-        return false; // конфликт был
+        return false;
       }
-      return true; // конфликта нет
+      return true;
     }
 
-    // --- Слушатели изменения полей ---
+    // Слушатели на изменение полей
     function attachPairListeners(monthlyId, rateId, label) {
-      const m = document.getElementById(monthlyId);
-      const r = document.getElementById(rateId);
-
-      const handler = () => {
-        resolvePair(monthlyId, rateId, label, null);
-      };
-
-      m.addEventListener('change', handler);
-      r.addEventListener('change', handler);
+      const handler = () => resolvePair(monthlyId, rateId, label, null);
+      document.getElementById(monthlyId).addEventListener('change', handler);
+      document.getElementById(rateId).addEventListener('change', handler);
     }
 
     attachPairListeners('maintenanceMonthly', 'maintenanceRate', 'Содержание жилья');
     attachPairListeners('capitalMonthly', 'capitalRate', 'Капремонт');
 
-    // --- Переключение блоков по типу жилья ---
+    // Переключение блоков квартира/дом
     function toggleBlocks() {
       const type = document.getElementById('type').value;
       document.getElementById('flatBlock').classList.toggle('hidden', type !== 'flat');
@@ -184,46 +177,43 @@
     document.getElementById('type').addEventListener('change', toggleBlocks);
     toggleBlocks();
 
-    // --- Расчёт с последовательной проверкой конфликтов ---
+    // Кнопка «Рассчитать»
     function calculate() {
       const type = document.getElementById('type').value;
-
       if (type !== 'flat') {
         doCalculate();
         return;
       }
 
-      // Проверяем «Содержание», затем «Капремонт»
-      const okMaintenance = resolvePair('maintenanceMonthly', 'maintenanceRate', 'Содержание жилья', () => {
-        const okCapital = resolvePair('capitalMonthly', 'capitalRate', 'Капремонт', () => {
-          doCalculate();
-        });
-        // если конфликта по капремонту нет, resolvePair сам не вызовет next,
-        // поэтому проверим вручную:
-        if (okCapital) {
-          doCalculate();
-        }
-      });
+      const mConflict = hasValue('maintenanceMonthly') && hasValue('maintenanceRate');
+      const cConflict = hasValue('capitalMonthly') && hasValue('capitalRate');
 
-      // Если по содержанию конфликта нет, проверяем капремонт
-      if (okMaintenance) {
-        const okCapital = resolvePair('capitalMonthly', 'capitalRate', 'Капремонт', () => {
-          doCalculate();
+      if (mConflict) {
+        resolvePair('maintenanceMonthly', 'maintenanceRate', 'Содержание жилья', () => {
+          if (hasValue('capitalMonthly') && hasValue('capitalRate')) {
+            resolvePair('capitalMonthly', 'capitalRate', 'Капремонт', () => doCalculate());
+          } else {
+            doCalculate();
+          }
         });
-        if (okCapital) {
-          doCalculate();
-        }
+        return;
       }
+
+      if (cConflict) {
+        resolvePair('capitalMonthly', 'capitalRate', 'Капремонт', () => doCalculate());
+        return;
+      }
+
+      doCalculate();
     }
 
-    // --- Непосредственно расчёт ---
+    // Сам расчёт
     function doCalculate() {
       const type = document.getElementById('type').value;
       const area = +document.getElementById('area').value || 0;
       const cadastral = +document.getElementById('cadastral').value || 0;
       const landTax = +document.getElementById('landTax').value || 0;
 
-      // Налог на имущество (0,1% с вычетом)
       let propertyTax = 0;
       if (area > 0 && cadastral > 0) {
         const deduction = type === 'flat' ? 20 : 50;
