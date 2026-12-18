@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Калькулятор расходов на жильё в России</title>
 <style>
+  *, *::before, *::after { box-sizing: border-box; }
+
   body { font-family: system-ui, sans-serif; max-width: 780px; margin: 24px auto; padding: 0 14px; background: #f7f7f7; color: #111; }
   h1 { font-size: 1.4rem; }
   .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 14px; }
   label { display: block; margin: 10px 0 4px; font-weight: 500; font-size: .95rem; }
-  input, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
   .row { display: flex; gap: 12px; }
   .row > div { flex: 1; }
   button { margin-top: 16px; padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
@@ -21,7 +23,6 @@
   .label-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; }
   .label-row label { margin: 0; }
 
-  /* Кнопка "?" на чистом label */
   .help-btn {
     flex: 0 0 auto;
     width: 30px; height: 30px; margin: 0; padding: 0;
@@ -34,10 +35,8 @@
   }
   .help-btn:active, .help-btn:hover { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
 
-  /* Скрытые чекбоксы справки */
   .h-toggle { display: none; }
 
-  /* Размытие страницы при открытой справке */
   #h-cad:checked ~ #pageWrap,
   #h-rate:checked ~ #pageWrap,
   #h-ben:checked ~ #pageWrap,
@@ -45,34 +44,82 @@
     filter: blur(3px); opacity: .7; pointer-events: none; user-select: none;
   }
 
-  /* Окна справки */
-  .help-modal { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200; align-items: center; justify-content: center; padding: 16px; }
-  .help-backdrop { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(15,23,42,.35); margin: 0; }
+  .help-modal {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    align-items: center; justify-content: center;
+    padding: clamp(8px, 2.5vw, 16px);
+  }
+  .help-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.38); margin: 0; }
+
   .help-content {
     position: relative; z-index: 1;
-    background: #fff; border-radius: 14px; padding: 20px;
-    max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto;
+    background: #fff; border-radius: 14px;
+    padding: clamp(14px, 3.5vw, 22px);
+    width: min(100%, 560px);
+    max-height: 90dvh;
+    max-height: 90vh;
+    display: flex; flex-direction: column;
     box-shadow: 0 16px 40px rgba(0,0,0,.25);
+    overflow: hidden;
   }
-  .help-content h2 { margin: 0 0 10px; font-size: 1.15rem; }
-  .help-content p { margin: 0 0 9px; line-height: 1.45; font-size: .95rem; }
-  .help-content ul { margin: 0 0 10px; padding-left: 18px; line-height: 1.45; font-size: .95rem; }
-  .help-content li { margin-bottom: 5px; }
-  .help-content a { color: #2563eb; text-decoration: none; }
+
+  .help-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 10px; flex-shrink: 0; margin-bottom: 8px;
+  }
+  .help-head h2 { margin: 0; font-size: clamp(1.05rem, 2.5vw, 1.25rem); line-height: 1.3; }
+
+  .help-zoom-btn {
+    flex: 0 0 auto; margin: 0; padding: 5px 10px;
+    border-radius: 8px; border: 1px solid #cbd5e1;
+    background: #f8fafc; color: #334155;
+    font-size: .82rem; font-weight: 600; line-height: 1.2;
+    cursor: pointer; user-select: none; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .help-zoom-btn:hover, .help-zoom-btn:active { background: #e2e8f0; }
+
+  .help-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+    margin-bottom: 12px;
+    font-size: clamp(.92rem, 2.4vw, 1rem);
+    line-height: 1.48;
+    overscroll-behavior: contain;
+  }
+  .help-scroll p { margin: 0 0 9px; }
+  .help-scroll ul { margin: 0 0 10px; padding-left: 18px; }
+  .help-scroll li { margin-bottom: 5px; }
+  .help-scroll a { color: #2563eb; text-decoration: none; }
+  .help-scroll a:hover { text-decoration: underline; }
+
   .help-close {
-    display: block; margin: 8px 0 0; padding: 10px 14px; width: 100%;
+    display: block; flex-shrink: 0;
+    margin: 0; padding: 10px 14px; width: 100%;
     background: #2563eb; color: #fff; border-radius: 8px;
-    text-align: center; font-weight: 600; cursor: pointer; user-select: none;
+    text-align: center; font-weight: 600; font-size: 1rem;
+    cursor: pointer; user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  .help-close:hover { background: #1d4ed8; }
+  .help-close:hover, .help-close:active { background: #1d4ed8; }
+
+  .zoom-off { display: none; }
+  #help-zoom:checked ~ .help-modal .zoom-on { display: none; }
+  #help-zoom:checked ~ .help-modal .zoom-off { display: inline; }
+  #help-zoom:checked ~ .help-modal .help-scroll {
+    font-size: clamp(1.12rem, 3.2vw, 1.35rem);
+    line-height: 1.55;
+  }
 
   #h-cad:checked ~ #m-cad,
   #h-rate:checked ~ #m-rate,
   #h-ben:checked ~ #m-ben,
   #h-prev:checked ~ #m-prev { display: flex; }
 
-  /* Окно выбора при конфликте полей */
-  .modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
   .modal-content { background: #fff; border-radius: 12px; padding: 20px; max-width: 440px; width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
   .modal-content p { margin: 0 0 14px; line-height: 1.45; }
   .modal-buttons { display: flex; flex-direction: column; gap: 10px; }
@@ -82,7 +129,9 @@
 
   #jsDiag { display: none; background: #fee2e2; color: #991b1b; padding: 10px 14px; margin: 10px auto; border: 1px solid #f87171; border-radius: 8px; font-size: 14px; }
 
-  @media (max-width: 560px) { .row { flex-direction: column; gap: 0; } }
+  @media (max-width: 560px) {
+    .row { flex-direction: column; gap: 0; }
+  }
 </style>
 </head>
 <body>
@@ -100,11 +149,11 @@ window.onerror = function (msg, src, line, col) {
 };
 </script>
 
-<!-- Чекбоксы управления справкой (должны быть перед #pageWrap) -->
 <input type="checkbox" id="h-cad" class="h-toggle">
 <input type="checkbox" id="h-rate" class="h-toggle">
 <input type="checkbox" id="h-ben" class="h-toggle">
 <input type="checkbox" id="h-prev" class="h-toggle">
+<input type="checkbox" id="help-zoom" class="h-toggle">
 
 <div id="pageWrap">
   <h1>Калькулятор расходов на жильё</h1>
@@ -197,67 +246,90 @@ window.onerror = function (msg, src, line, col) {
   </p>
 </div>
 
-<!-- Окна справки -->
+<!-- Справка: кадастровая стоимость -->
 <div class="help-modal" id="m-cad">
   <label for="h-cad" class="help-backdrop"></label>
   <div class="help-content">
-    <h2>Кадастровая стоимость</h2>
-    <p>Это стоимость объекта, определённая государственной кадастровой оценкой и внесённая в ЕГРН. Именно от неё считается налог на имущество, а не от рыночной цены.</p>
-    <p><strong>Где посмотреть:</strong></p>
-    <ul>
-      <li><a href="https://rosreestr.gov.ru/wps/portal/online_request" target="_blank" rel="noopener">Сервис Росреестра «Справочная информация online»</a></li>
-      <li><a href="https://nspd.gov.ru/map" target="_blank" rel="noopener">Публичная кадастровая карта (НСПД)</a></li>
-      <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Госуслуги — выписка из ЕГРН</a></li>
-    </ul>
-    <p>Официальный документ — выписка из ЕГРН. Завышенную стоимость можно оспорить через комиссию или суд с отчётом оценщика.</p>
+    <div class="help-head">
+      <h2>Кадастровая стоимость</h2>
+      <label for="help-zoom" class="help-zoom-btn"><span class="zoom-on">Увеличить текст</span><span class="zoom-off">Обычный текст</span></label>
+    </div>
+    <div class="help-scroll">
+      <p>Это стоимость объекта, определённая государственной кадастровой оценкой и внесённая в ЕГРН. Именно от неё считается налог на имущество, а не от рыночной цены.</p>
+      <p><strong>Где посмотреть:</strong></p>
+      <ul>
+        <li><a href="https://rosreestr.gov.ru/wps/portal/online_request" target="_blank" rel="noopener">Сервис Росреестра «Справочная информация online»</a></li>
+        <li><a href="https://nspd.gov.ru/map" target="_blank" rel="noopener">Публичная кадастровая карта (НСПД)</a></li>
+        <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Госуслуги — выписка из ЕГРН</a></li>
+      </ul>
+      <p>Официальный документ — выписка из ЕГРН. Завышенную стоимость можно оспорить через комиссию или суд с отчётом оценщика.</p>
+    </div>
     <label for="h-cad" class="help-close">Понятно</label>
   </div>
 </div>
 
+<!-- Справка: ставка -->
 <div class="help-modal" id="m-rate">
   <label for="h-rate" class="help-backdrop"></label>
   <div class="help-content">
-    <h2>Ставка налога на имущество</h2>
-    <p>Базовая федеральная ставка для жилья — <strong>0,1%</strong> (ст. 406 НК РФ). Муниципалитеты могут устанавливать ставку в пределах <strong>0–0,3%</strong>.</p>
-    <p>Для дорогой недвижимости (свыше 300 млн ₽) ставки выше — до 2–2,5%.</p>
-    <p><strong>Где уточнить:</strong></p>
-    <ul>
-      <li><a href="https://www.nalog.gov.ru/rn77/service/tax/" target="_blank" rel="noopener">Сервис ФНС по ставкам и льготам</a></li>
-      <li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank" rel="noopener">НК РФ, ст. 406</a></li>
-    </ul>
-    <p>В Самаре для квартир ставка <strong>0,3%</strong>.</p>
+    <div class="help-head">
+      <h2>Ставка налога на имущество</h2>
+      <label for="help-zoom" class="help-zoom-btn"><span class="zoom-on">Увеличить текст</span><span class="zoom-off">Обычный текст</span></label>
+    </div>
+    <div class="help-scroll">
+      <p>Базовая федеральная ставка для жилья — <strong>0,1%</strong> (ст. 406 НК РФ). Муниципалитеты могут устанавливать ставку в пределах <strong>0–0,3%</strong>.</p>
+      <p>Для дорогой недвижимости (свыше 300 млн ₽) ставки выше — до 2–2,5%.</p>
+      <p><strong>Где уточнить:</strong></p>
+      <ul>
+        <li><a href="https://www.nalog.gov.ru/rn77/service/tax/" target="_blank" rel="noopener">Сервис ФНС по ставкам и льготам</a></li>
+        <li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank" rel="noopener">НК РФ, ст. 406</a></li>
+      </ul>
+      <p>В Самаре для квартир ставка <strong>0,3%</strong>.</p>
+    </div>
     <label for="h-rate" class="help-close">Понятно</label>
   </div>
 </div>
 
+<!-- Справка: льгота -->
 <div class="help-modal" id="m-ben">
   <label for="h-ben" class="help-backdrop"></label>
   <div class="help-content">
-    <h2>Льгота по налогу</h2>
-    <p>Льгота уменьшает рассчитанный налог: <strong>0%</strong> — нет льготы, <strong>100%</strong> — полное освобождение.</p>
-    <p>Федеральные льготы (ст. 407 НК РФ): пенсионеры, инвалиды I и II групп, инвалиды с детства, участники боевых действий и др. Местные льготы могут быть для многодетных семей.</p>
-    <p><strong>Где проверить:</strong></p>
-    <ul>
-      <li><a href="https://www.nalog.gov.ru/rn77/taxation/taxes/imuch/" target="_blank" rel="noopener">Раздел ФНС о налоге на имущество</a></li>
-      <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Личный кабинет налогоплательщика</a></li>
-    </ul>
-    <p>Если льгота уже учтена ФНС, в калькуляторе её указывать не нужно.</p>
+    <div class="help-head">
+      <h2>Льгота по налогу</h2>
+      <label for="help-zoom" class="help-zoom-btn"><span class="zoom-on">Увеличить текст</span><span class="zoom-off">Обычный текст</span></label>
+    </div>
+    <div class="help-scroll">
+      <p>Льгота уменьшает рассчитанный налог: <strong>0%</strong> — нет льготы, <strong>100%</strong> — полное освобождение.</p>
+      <p>Федеральные льготы (ст. 407 НК РФ): пенсионеры, инвалиды I и II групп, инвалиды с детства, участники боевых действий и др. Местные льготы могут быть для многодетных семей.</p>
+      <p><strong>Где проверить:</strong></p>
+      <ul>
+        <li><a href="https://www.nalog.gov.ru/rn77/taxation/taxes/imuch/" target="_blank" rel="noopener">Раздел ФНС о налоге на имущество</a></li>
+        <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Личный кабинет налогоплательщика</a></li>
+      </ul>
+      <p>Если льгота уже учтена ФНС, в калькуляторе её указывать не нужно.</p>
+    </div>
     <label for="h-ben" class="help-close">Понятно</label>
   </div>
 </div>
 
+<!-- Справка: налог за прошлый год -->
 <div class="help-modal" id="m-prev">
   <label for="h-prev" class="help-backdrop"></label>
   <div class="help-content">
-    <h2>Налог за прошлый год и лимит роста</h2>
-    <p>По ст. 408 НК РФ рост налога ограничен коэффициентом <strong>1,1</strong> — не более <strong>+10%</strong> к прошлому году.</p>
-    <p>Если указать налог за прошлый год, калькулятор ограничит сумму значением «прошлый × 1,1». Пустое поле — лимит не применяется.</p>
-    <p><strong>Где посмотреть:</strong></p>
-    <ul>
-      <li>В налоговом уведомлении или квитанции за прошлый год.</li>
-      <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Личный кабинет налогоплательщика</a></li>
-      <li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank" rel="noopener">НК РФ, ст. 408</a></li>
-    </ul>
+    <div class="help-head">
+      <h2>Налог за прошлый год и лимит роста</h2>
+      <label for="help-zoom" class="help-zoom-btn"><span class="zoom-on">Увеличить текст</span><span class="zoom-off">Обычный текст</span></label>
+    </div>
+    <div class="help-scroll">
+      <p>По ст. 408 НК РФ рост налога ограничен коэффициентом <strong>1,1</strong> — не более <strong>+10%</strong> к прошлому году.</p>
+      <p>Если указать налог за прошлый год, калькулятор ограничит сумму значением «прошлый × 1,1». Пустое поле — лимит не применяется.</p>
+      <p><strong>Где посмотреть:</strong></p>
+      <ul>
+        <li>В налоговом уведомлении или квитанции за прошлый год.</li>
+        <li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Личный кабинет налогоплательщика</a></li>
+        <li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank" rel="noopener">НК РФ, ст. 408</a></li>
+      </ul>
+    </div>
     <label for="h-prev" class="help-close">Понятно</label>
   </div>
 </div>
@@ -393,19 +465,4 @@ function doCalculate() {
       '<p>Налог расчётный: ' + raw.toFixed(0) + ' ₽/год' + (ben > 0 ? ' (после льготы ' + ben + '%: ' + afterBen.toFixed(0) + ' ₽)' : '') + '</p>' +
       (capped ? '<p><em>Применён лимит роста +10%</em></p>' : '') +
       '<p>Налог к уплате: <strong>' + finalTax.toFixed(0) + ' ₽/год</strong></p>' +
-      '<p>Земельный налог: <strong>' + land.toFixed(0) + ' ₽/год</strong></p>';
-  }
-
-  var totalMonth = monthly + finalTax / 12;
-  document.getElementById('result').innerHTML = details +
-    '<hr style="border:none; border-top:1px solid #eee; margin:12px 0">' +
-    '<p>Итого в месяц: <strong>' + totalMonth.toFixed(0) + ' ₽</strong></p>' +
-    '<p>Итого в год: <strong>' + yearly.toFixed(0) + ' ₽</strong></p>';
-  document.getElementById('jsStatus').textContent = ' · скрипт активен';
-}
-
-window.calculate = calculate;
-document.getElementById('jsStatus').textContent = ' · скрипт активен';
-</script>
-</body>
-                                                                                                               </html>
+      '<p>Земельный налог: <strong>' + 
