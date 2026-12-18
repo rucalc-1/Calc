@@ -16,6 +16,11 @@
   .row > div { flex: 1; }
   button { margin-top: 16px; padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
   button:hover { background: #1d4ed8; }
+  .btn-gray { background: #e5e7eb; color: #111; }
+  .btn-gray:hover { background: #d1d5db; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .actions button { margin-top: 12px; }
+  .status { font-size: .9rem; color: #16a34a; margin-left: 4px; }
   .result { margin-top: 18px; font-size: 1.05rem; line-height: 1.6; }
   .note { font-size: .85rem; color: #666; margin-top: 10px; line-height: 1.4; }
   .hidden { display: none !important; }
@@ -40,7 +45,10 @@
   #h-cad:checked ~ #pageWrap,
   #h-rate:checked ~ #pageWrap,
   #h-ben:checked ~ #pageWrap,
-  #h-prev:checked ~ #pageWrap {
+  #h-prev:checked ~ #pageWrap,
+  #h-area:checked ~ #pageWrap,
+  #h-maint:checked ~ #pageWrap,
+  #h-cap:checked ~ #pageWrap {
     filter: blur(3px); opacity: .7; pointer-events: none; user-select: none;
   }
 
@@ -117,7 +125,10 @@
   #h-cad:checked ~ #m-cad,
   #h-rate:checked ~ #m-rate,
   #h-ben:checked ~ #m-ben,
-  #h-prev:checked ~ #m-prev { display: flex; }
+  #h-prev:checked ~ #m-prev,
+  #h-area:checked ~ #m-area,
+  #h-maint:checked ~ #m-maint,
+  #h-cap:checked ~ #m-cap { display: flex; }
 
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
   .modal-content { background: #fff; border-radius: 12px; padding: 20px; max-width: 440px; width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
@@ -131,6 +142,12 @@
 
   @media (max-width: 560px) {
     .row { flex-direction: column; gap: 0; }
+  }
+
+  @media print {
+    body { background: #fff; margin: 0; max-width: none; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+    .actions, .help-btn, .modal, .help-modal, #jsDiag, #jsStatus, .status { display: none !important; }
   }
 </style>
 </head>
@@ -153,6 +170,9 @@ window.onerror = function (msg, src, line, col) {
 <input type="checkbox" id="h-rate" class="h-toggle">
 <input type="checkbox" id="h-ben" class="h-toggle">
 <input type="checkbox" id="h-prev" class="h-toggle">
+<input type="checkbox" id="h-area" class="h-toggle">
+<input type="checkbox" id="h-maint" class="h-toggle">
+<input type="checkbox" id="h-cap" class="h-toggle">
 <input type="checkbox" id="help-zoom" class="h-toggle">
 
 <div id="pageWrap">
@@ -166,8 +186,11 @@ window.onerror = function (msg, src, line, col) {
       <option value="house">Частный дом</option>
     </select>
 
-    <label for="area">Площадь, м²</label>
-    <input type="number" id="area" value="69" min="1" inputmode="numeric">
+    <div class="label-row">
+      <label for="area">Площадь, м²</label>
+      <label for="h-area" class="help-btn" title="Справка">?</label>
+    </div>
+    <input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
 
     <div class="row">
       <div>
@@ -175,14 +198,14 @@ window.onerror = function (msg, src, line, col) {
           <label for="cadastral">Кадастровая стоимость, ₽</label>
           <label for="h-cad" class="help-btn" title="Справка">?</label>
         </div>
-        <input type="number" id="cadastral" value="3000000" min="0" step="10000" inputmode="numeric">
+        <input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off">
       </div>
       <div>
         <div class="label-row">
           <label for="propertyRate">Ставка налога, %</label>
           <label for="h-rate" class="help-btn" title="Справка">?</label>
         </div>
-        <input type="number" id="propertyRate" value="0.3" min="0" max="2.5" step="0.01" inputmode="decimal">
+        <input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off">
       </div>
     </div>
 
@@ -192,49 +215,61 @@ window.onerror = function (msg, src, line, col) {
           <label for="benefitPercent">Льгота, % (если есть)</label>
           <label for="h-ben" class="help-btn" title="Справка">?</label>
         </div>
-        <input type="number" id="benefitPercent" value="0" min="0" max="100" step="1" inputmode="numeric">
+        <input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off">
       </div>
       <div>
         <div class="label-row">
           <label for="prevTax">Налог за прошлый год, ₽</label>
           <label for="h-prev" class="help-btn" title="Справка">?</label>
         </div>
-        <input type="number" id="prevTax" min="0" step="1" placeholder="необязательно" inputmode="decimal">
+        <input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off">
       </div>
     </div>
 
     <div id="flatBlock" style="margin-top:14px">
-      <label>Содержание жилья</label>
+      <div class="label-row">
+        <label>Содержание жилья</label>
+        <label for="h-maint" class="help-btn" title="Справка">?</label>
+      </div>
       <div class="row">
         <div>
           <label for="maintenanceMonthly">Общая сумма за месяц, ₽</label>
-          <input type="number" id="maintenanceMonthly" min="0" step="1" placeholder="например, 2500" inputmode="decimal">
+          <input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off">
         </div>
         <div>
           <label for="maintenanceRate">Ставка, ₽/м²</label>
-          <input type="number" id="maintenanceRate" min="0" step="0.01" placeholder="например, 31.5" inputmode="decimal">
+          <input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off">
         </div>
       </div>
 
-      <label>Капремонт</label>
+      <div class="label-row">
+        <label>Капремонт</label>
+        <label for="h-cap" class="help-btn" title="Справка">?</label>
+      </div>
       <div class="row">
         <div>
           <label for="capitalMonthly">Общая сумма за месяц, ₽</label>
-          <input type="number" id="capitalMonthly" min="0" step="1" placeholder="например, 950" inputmode="decimal">
+          <input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off">
         </div>
         <div>
           <label for="capitalRate">Ставка, ₽/м²</label>
-          <input type="number" id="capitalRate" min="0" step="0.01" placeholder="например, 15.94" inputmode="decimal">
+          <input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off">
         </div>
       </div>
     </div>
 
     <div id="houseBlock" class="hidden" style="margin-top:14px">
       <label for="landTax">Земельный налог, ₽/год</label>
-      <input type="number" id="landTax" value="3000" min="0" step="100" inputmode="numeric">
+      <input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
     </div>
 
-    <button onclick="calculate()">Рассчитать</button>
+    <div class="actions no-print">
+      <button onclick="calculate()">Рассчитать</button>
+      <button class="btn-gray" onclick="window.print()">Печать / PDF</button>
+      <button class="btn-gray" onclick="saveData()">Сохранить данные</button>
+      <button class="btn-gray" onclick="clearSaved()">Очистить сохранение</button>
+    </div>
+    <span id="saveStatus" class="status no-print"></span>
   </div>
 
   <div class="card result" id="result"></div>
@@ -244,6 +279,68 @@ window.onerror = function (msg, src, line, col) {
     Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом.
     <span id="jsStatus" style="color:#16a34a;"></span>
   </p>
+</div>
+
+<!-- Справка: площадь -->
+<div class="help-modal" id="m-area">
+  <label for="h-area" class="help-backdrop"></label>
+  <div class="help-content">
+    <div class="help-head">
+      <h2>Площадь</h2>
+      <label for="help-zoom" class="help-zoom-btn"><span class="zoom-on">Увеличить текст</span><span class="zoom-off">Обычный текст</span></label>
+    </div>
+    <div class="help-scroll">
+      <p>Можно вводить целое или дробное число: <strong>69</strong> или <strong>69.3</strong>.</p>
+      <p>Разделитель — точка или запятая: <strong>69.3</strong> и <strong>69,3</strong> принимаются одинаково.</p>
+      <p>Площадь используется:</p>
+      <ul>
+        <li>для налогового вычета: 20 м² для квартиры, 50 м² для дома;</li>
+        <li>для расчёта содержания и капремонта, если указана ставка за м².</li>
+      </ul>
+      <p>Если площадь меньше вычета, налоговая база считается нулевой.</p>
+    </div>
+    <label for="h-area" class="help-close">Понятно</label>
+  </div>
+</div>
+
+<!-- Справка: содержание жилья -->
+<div class="help-modal" id="m-maint">
+  <label for="h-maint" class="help-backdrop"></label>
+  <div class="help-content">
+    <div class="help-head">
+      <h2>Содержание жилья</h2>
+      <label for="help-zoom" class="help-zoom-btn"><span class="zoom-on">Увеличить текст</span><span class="zoom-off">Обычный текст</span></label>
+    </div>
+    <div class="help-scroll">
+      <p>Это плата управляющей компании за обслуживание общего имущества дома.</p>
+      <p>В квитанции может быть указана либо <strong>общая сумма за месяц</strong>, либо <strong>ставка за 1 м²</strong>.</p>
+      <p>Заполните только одно из двух полей:</p>
+      <ul>
+        <li><strong>Общая сумма за месяц</strong> — если в квитанции стоит итоговая цифра;</li>
+        <li><strong>Ставка, ₽/м²</strong> — если указан тариф, калькулятор умножит его на площадь.</li>
+      </ul>
+      <p>Если заполнить оба поля, появится выбор, какое оставить.</p>
+      <p><strong>Где уточнить:</strong> квитанция ЖКХ, <a href="https://dom.gosuslugi.ru/" target="_blank" rel="noopener">ГИС ЖКХ</a>, управляющая компания или ТСЖ.</p>
+    </div>
+    <label for="h-maint" class="help-close">Понятно</label>
+  </div>
+</div>
+
+<!-- Справка: капремонт -->
+<div class="help-modal" id="m-cap">
+  <label for="h-cap" class="help-backdrop"></label>
+  <div class="help-content">
+    <div class="help-head">
+      <h2>Капремонт</h2>
+      <label for="help-zoom" class="help-zoom-btn"><span class="zoom-on">Увеличить текст</span><span class="zoom-off">Обычный текст</span></label>
+    </div>
+    <div class="help-scroll">
+      <p>Отдельный обязательный взнос на капитальный ремонт дома (обычно 15–20 ₽/м²).</p>
+      <p>Как и по содержанию, заполните только одно поле: <strong>сумму за месяц</strong> или <strong>ставку за м²</strong>. При заполнении обоих появится выбор.</p>
+      <p><strong>Где уточнить:</strong> квитанция ЖКХ, <a href="https://dom.gosuslugi.ru/" target="_blank" rel="noopener">ГИС ЖКХ</a>, региональный оператор капремонта.</p>
+    </div>
+    <label for="h-cap" class="help-close">Понятно</label>
+  </div>
 </div>
 
 <!-- Справка: кадастровая стоимость -->
@@ -346,123 +443,28 @@ window.onerror = function (msg, src, line, col) {
 </div>
 
 <script>
+var SAVE_KEY = 'housingCalc_v1';
+var FIELD_IDS = ['type','area','cadastral','propertyRate','benefitPercent','prevTax','maintenanceMonthly','maintenanceRate','capitalMonthly','capitalRate','landTax'];
+
+function num(id) {
+  var el = document.getElementById(id);
+  if (!el) return 0;
+  var v = String(el.value).trim().replace(/\s+/g, '').replace(',', '.');
+  var n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+
 function hasValue(id) {
-  var v = document.getElementById(id).value.trim();
-  return v !== '' && Number(v) > 0;
+  return num(id) > 0;
 }
 
-function showChoiceModal(label, monthlyVal, rateVal, onKeepMonthly, onKeepRate) {
-  document.getElementById('modalText').textContent =
-    'Для «' + label + '» заполнены оба поля. Оставьте только один параметр — второе поле будет очищено.';
-  var btnM = document.getElementById('btnKeepMonthly');
-  var btnR = document.getElementById('btnKeepRate');
-  btnM.textContent = 'Оставить сумму за месяц: ' + monthlyVal + ' ₽';
-  btnR.textContent = 'Оставить ставку: ' + rateVal + ' ₽/м²';
-  btnM.onclick = function () {
-    document.getElementById('modal').classList.add('hidden');
-    onKeepMonthly();
-  };
-  btnR.onclick = function () {
-    document.getElementById('modal').classList.add('hidden');
-    onKeepRate();
-  };
-  document.getElementById('modal').classList.remove('hidden');
+function fmtArea(n) {
+  if (!isFinite(n)) return '0';
+  var s = n.toFixed(1);
+  if (s.slice(-2) === '.0') s = s.slice(0, -2);
+  return s.replace('.', ',');
 }
 
-function resolvePair(monthlyId, rateId, label, next) {
-  if (hasValue(monthlyId) && hasValue(rateId)) {
-    var mVal = document.getElementById(monthlyId).value.trim();
-    var rVal = document.getElementById(rateId).value.trim();
-    showChoiceModal(label, mVal, rVal,
-      function () { document.getElementById(rateId).value = ''; if (next) next(); },
-      function () { document.getElementById(monthlyId).value = ''; if (next) next(); }
-    );
-    return false;
-  }
-  return true;
-}
-
-function attachPair(monthlyId, rateId, label) {
-  var h = function () { resolvePair(monthlyId, rateId, label, null); };
-  document.getElementById(monthlyId).addEventListener('change', h);
-  document.getElementById(rateId).addEventListener('change', h);
-}
-attachPair('maintenanceMonthly', 'maintenanceRate', 'Содержание жилья');
-attachPair('capitalMonthly', 'capitalRate', 'Капремонт');
-
-function toggleBlocks() {
-  var t = document.getElementById('type').value;
-  document.getElementById('flatBlock').className = t === 'flat' ? '' : 'hidden';
-  document.getElementById('houseBlock').className = t === 'house' ? '' : 'hidden';
-}
-document.getElementById('type').addEventListener('change', toggleBlocks);
-toggleBlocks();
-
-function calculate() {
-  var t = document.getElementById('type').value;
-  if (t !== 'flat') { doCalculate(); return; }
-  var mC = hasValue('maintenanceMonthly') && hasValue('maintenanceRate');
-  var cC = hasValue('capitalMonthly') && hasValue('capitalRate');
-  if (mC) {
-    resolvePair('maintenanceMonthly', 'maintenanceRate', 'Содержание жилья', function () {
-      if (hasValue('capitalMonthly') && hasValue('capitalRate')) {
-        resolvePair('capitalMonthly', 'capitalRate', 'Капремонт', doCalculate);
-      } else { doCalculate(); }
-    });
-    return;
-  }
-  if (cC) {
-    resolvePair('capitalMonthly', 'capitalRate', 'Капремонт', doCalculate);
-    return;
-  }
-  doCalculate();
-}
-
-function doCalculate() {
-  var type = document.getElementById('type').value;
-  var area = +document.getElementById('area').value || 0;
-  var cad = +document.getElementById('cadastral').value || 0;
-  var rate = +document.getElementById('propertyRate').value || 0;
-  var ben = +document.getElementById('benefitPercent').value || 0;
-  var prev = +document.getElementById('prevTax').value || 0;
-  var land = +document.getElementById('landTax').value || 0;
-
-  var ded = type === 'flat' ? 20 : 50;
-  var taxArea = Math.max(0, area - ded);
-  var taxVal = area > 0 ? cad * (taxArea / area) : 0;
-  var raw = taxVal * (rate / 100);
-  var afterBen = raw * (1 - Math.min(100, Math.max(0, ben)) / 100);
-  var finalTax = afterBen;
-  var capped = false;
-
-  if (prev > 0 && afterBen > prev * 1.1) {
-    finalTax = prev * 1.1;
-    capped = true;
-  }
-
-  var monthly = 0, yearly = finalTax, details = '';
-
-  if (type === 'flat') {
-    var mm = +document.getElementById('maintenanceMonthly').value || 0;
-    var mr = +document.getElementById('maintenanceRate').value || 0;
-    var maint = mm > 0 ? mm : (mr > 0 && area > 0 ? mr * area : 0);
-    var cm = +document.getElementById('capitalMonthly').value || 0;
-    var cr = +document.getElementById('capitalRate').value || 0;
-    var cap = cm > 0 ? cm : (cr > 0 && area > 0 ? cr * area : 0);
-    monthly = maint + cap;
-    yearly += monthly * 12;
-    details = '<p>Облагаемая площадь: ' + taxArea.toFixed(0) + ' м² (вычет ' + ded + ' м²)</p>' +
-      '<p>Облагаемая стоимость: ' + taxVal.toFixed(0) + ' ₽</p>' +
-      '<p>Налог расчётный: ' + raw.toFixed(0) + ' ₽/год' + (ben > 0 ? ' (после льготы ' + ben + '%: ' + afterBen.toFixed(0) + ' ₽)' : '') + '</p>' +
-      (capped ? '<p><em>Применён лимит роста +10%</em></p>' : '') +
-      '<p>Налог к уплате: <strong>' + finalTax.toFixed(0) + ' ₽/год</strong></p>' +
-      '<p>Содержание жилья: <strong>' + maint.toFixed(0) + ' ₽/мес</strong></p>' +
-      '<p>Капремонт: <strong>' + cap.toFixed(0) + ' ₽/мес</strong></p>';
-  } else {
-    yearly += land;
-    details = '<p>Облагаемая площадь: ' + taxArea.toFixed(0) + ' м² (вычет ' + ded + ' м²)</p>' +
-      '<p>Облагаемая стоимость: ' + taxVal.toFixed(0) + ' ₽</p>' +
-      '<p>Налог расчётный: ' + raw.toFixed(0) + ' ₽/год' + (ben > 0 ? ' (после льготы ' + ben + '%: ' + afterBen.toFixed(0) + ' ₽)' : '') + '</p>' +
-      (capped ? '<p><em>Применён лимит роста +10%</em></p>' : '') +
-      '<p>Налог к уплате: <strong>' + finalTax.toFixed(0) + ' ₽/год</strong></p>' +
-      '<p>Земельный налог: <strong>' + 
+function setStatus(msg, isErr) {
+  var el = document.getElementById('saveStatus');
+  if (!el) return;
