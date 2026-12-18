@@ -8,6 +8,13 @@
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;max-width:780px;margin:20px auto;padding:0 12px;background:#eef4fb;color:#111;position:relative}
 h1{font-size:1.35rem;margin:.5rem 0}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.header-row h1{margin:.5rem 0}
+.header-btns{display:flex;gap:8px;flex-wrap:wrap}
+.header-row .news-btn{margin:0;padding:7px 12px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:.83rem;font-weight:600;cursor:pointer;white-space:nowrap;line-height:1.2}
+.header-row .news-btn:hover,.header-row .news-btn:active{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.header-row .news-btn.alt{border-color:#fde68a;background:#fffbeb;color:#b45309}
+.header-row .news-btn.alt:hover,.header-row .news-btn.alt:active{background:#fef3c7;color:#92400e;border-color:#fcd34d}
 .card,.result{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.07);margin-bottom:12px;position:relative;z-index:1}
 label{display:block;margin:8px 0 4px;font-weight:500;font-size:.92rem}
 input,select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff}
@@ -47,7 +54,7 @@ button:hover{background:#1d4ed8}
 .bg-art{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .bg-art svg{width:100%;height:100%;min-width:900px;min-height:700px}
 @media(max-width:560px){.row{flex-direction:column;gap:0}}
-@media print{body{background:#fff;margin:0;max-width:none}.card,.result{box-shadow:none;border:1px solid #ddd}.actions,.help-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.bg-art{display:none!important}}
+@media print{body{background:#fff;margin:0;max-width:none}.card,.result{box-shadow:none;border:1px solid #ddd}.actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.bg-art{display:none!important}}
 </style>
 
 <script>
@@ -60,7 +67,40 @@ cap:{title:'Капремонт',html:'<p>Отдельный обязательн
 cad:{title:'Кадастровая стоимость',html:'<p>Стоимость объекта по государственной кадастровой оценке, внесённая в ЕГРН. Именно от неё считается налог на имущество, а не от рыночной цены.</p><p><strong>Где посмотреть:</strong></p><ul><li><a href="https://rosreestr.gov.ru/wps/portal/online_request" target="_blank">Сервис Росреестра «Справочная информация online»</a></li><li><a href="https://nspd.gov.ru/map" target="_blank">Публичная кадастровая карта (НСПД)</a></li><li><a href="https://www.gosuslugi.ru/" target="_blank">Госуслуги — выписка из ЕГРН</a></li></ul><p>Официальный документ — выписка из ЕГРН. Завышенную стоимость можно оспорить через комиссию или суд с отчётом оценщика.</p>'},
 rate:{title:'Ставка налога на имущество',html:'<p>Базовая федеральная ставка для жилья — <strong>0,1%</strong> (ст. 406 НК РФ). Муниципалитеты могут устанавливать ставку в пределах <strong>0–0,3%</strong>.</p><p>Для дорогой недвижимости (свыше 300 млн ₽) ставки выше — до 2–2,5%.</p><p><strong>Где уточнить:</strong></p><ul><li><a href="https://www.nalog.gov.ru/rn77/service/tax/" target="_blank">Сервис ФНС по ставкам и льготам</a></li><li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank">НК РФ, ст. 406</a></li></ul><p>В Самаре для квартир ставка <strong>0,3%</strong>.</p>'},
 ben:{title:'Льгота по налогу',html:'<p>Льгота уменьшает рассчитанный налог: <strong>0%</strong> — нет льготы, <strong>100%</strong> — полное освобождение.</p><p>Федеральные льготы (ст. 407 НК РФ): пенсионеры, инвалиды I и II групп, инвалиды с детства, участники боевых действий и др. Местные льготы могут быть для многодетных семей.</p><p><strong>Где проверить:</strong></p><ul><li><a href="https://www.nalog.gov.ru/rn77/taxation/taxes/imuch/" target="_blank">Раздел ФНС о налоге на имущество</a></li><li><a href="https://www.gosuslugi.ru/" target="_blank">Личный кабинет налогоплательщика</a></li></ul><p>Если льгота уже учтена ФНС, в калькуляторе её указывать не нужно.</p>'},
-prev:{title:'Налог за прошлый год и лимит роста',html:'<p>По ст. 408 НК РФ рост налога ограничен коэффициентом <strong>1,1</strong> — не более <strong>+10%</strong> к прошлому году.</p><p>Если указать налог за прошлый год, калькулятор ограничит сумму значением «прошлый × 1,1». Пустое поле — лимит не применяется.</p><p><strong>Где посмотреть:</strong></p><ul><li>В налоговом уведомлении или квитанции за прошлый год.</li><li><a href="https://www.gosuslugi.ru/" target="_blank">Личный кабинет налогоплательщика</a></li><li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank">НК РФ, ст. 408</a></li></ul>'}
+prev:{title:'Налог за прошлый год и лимит роста',html:'<p>По ст. 408 НК РФ рост налога ограничен коэффициентом <strong>1,1</strong> — не более <strong>+10%</strong> к прошлому году.</p><p>Если указать налог за прошлый год, калькулятор ограничит сумму значением «прошлый × 1,1». Пустое поле — лимит не применяется.</p><p><strong>Где посмотреть:</strong></p><ul><li>В налоговом уведомлении или квитанции за прошлый год.</li><li><a href="https://www.gosuslugi.ru/" target="_blank">Личный кабинет налогоплательщика</a></li><li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank">НК РФ, ст. 408</a></li></ul>'},
+news2027:{title:'Нововведения ЖКХ 2027',html:
+'<p><strong>1. Электронные квитанции через «Госуслуги» (с 1 сентября 2027 г.)</strong></p>'+
+'<p>По закону № 271-ФЗ от 26.07.2026 основным способом доставки платёжек станет личный кабинет на портале «Госуслуги». Переход добровольный: бумажная квитанция сохранится, в том числе для тех, кто не пользуется интернетом. Электронная квитанция будет считаться доставленной надлежащим образом.</p>'+
+'<p><strong>2. «Платные квитанции» — плата за бумажную доставку</strong></p>'+
+'<p>Речь не о самой квитанции, а о её бумажной доставке: управляющие компании и ресурсоснабжающие организации будут платить «Почте России» от 7 до 30 ₽ за отправление (зависит от региона). На жителей напрямую это не ложится, но рост издержек УК может косвенно отразиться на платежах или содержании домов. Электронная доставка через «Госуслуги» для УК бесплатна.</p>'+
+'<p><strong>3. Рост тарифов с 1 июля 2027 года</strong></p>'+
+'<p>Повышение тарифов на коммунальные услуги: в среднем по России около <strong>11%</strong>. Разброс по регионам — от 7,9% (Ивановская область) до 20,5% (Северная Осетия); Москва — около 13%, Санкт-Петербург — около 15%.</p>'+
+'<p><strong>Полезные ссылки:</strong></p>'+
+'<ul>'+
+'<li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Госуслуги</a> — личный кабинет и электронные квитанции.</li>'+
+'<li><a href="https://dom.gosuslugi.ru/" target="_blank" rel="noopener">ГИС ЖКХ</a> — информация о тарифах и начислениях.</li>'+
+'<li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/" target="_blank" rel="noopener">Налоговый кодекс РФ</a> — общие нормы по имущественным налогам.</li>'+
+'</ul>'},
+cost2027:{title:'Удорожание жилья и земли 2027',html:
+'<p><strong>1. Усиление контроля за недвижимостью и землёй</strong></p>'+
+'<p>С 2027 года Роскадастр получает финансовый стимул (до 50% от дополнительных поступлений в бюджет) выявлять неточности в ЕГРН. Собственники незарегистрированных пристроек (бани, гаражи, мансарды), участков с неточными границами или самовольной перепланировкой могут получить налоговые уведомления на суммы, в разы превышающие привычные.</p>'+
+'<p><strong>2. Налог на землю и коммерческое использование</strong></p>'+
+'<p>Для участков, используемых в коммерческих целях (гостевые дома, автосервисы и т.п.), ставка может составлять до <strong>1,5%</strong>. С учётом повышающих коэффициентов платёж может вырасти в десятки раз. При изменении вида разрешённого использования или росте кадастровой стоимости налог пересчитывается по новой стоимости.</p>'+
+'<p><strong>3. Ограничение роста +10% (коэффициент 1,1)</strong></p>'+
+'<p>С 2027 года ограничение роста налога не более чем на 10% в год <strong>не применяется</strong>, если в ЕГРН изменились характеристики объекта (категория земли, площадь, разрешённое использование, назначение), повлёкшие рост кадастровой стоимости.</p>'+
+'<p><strong>4. Сельхозземли: повышенная ставка до 1,5%</strong></p>'+
+'<p>С 1 января 2027 года расширяется перечень оснований для повышенной ставки по земельному налогу для участков сельхозн��значения. Нарушения, выявленные дистанционным контролем (например, зарастание), могут стать основанием для начисления по повышенной ставке.</p>'+
+'<p><strong>5. Коммунальные платежи и капремонт</strong></p>'+
+'<p>С 1 июля 2027 года средний рост тарифов ЖКХ по России — около <strong>11%</strong> (разброс от 7,9% до 20,5% по регионам). Взносы на капремонт не ограничены предельными индексами ЖКХ и могут вырасти в другие сроки; в отдельных регионах уже запланирован рост (например, в Нижегородской области с 1 января 2027 года — более чем на 29%).</p>'+
+'<p><strong>6. Поверка счётчиков и реестр «Аршин»</strong></p>'+
+'<p>С 1 сентября 2027 года планируется ввести плату за передачу сведений о поверке приборов учёта в государственный реестр «Аршин». Формально плата ляжет на организации, проводящие поверку, но эти расходы могут быть включены в стоимость услуги, и процедура поверки может заметно подорожать.</p>'+
+'<p><strong>Полезные ссылки:</strong></p>'+
+'<ul>'+
+'<li><a href="https://rosreestr.gov.ru/" target="_blank" rel="noopener">Росреестр</a> — проверка данных ЕГРН и кадастровой стоимости.</li>'+
+'<li><a href="https://www.nalog.gov.ru/" target="_blank" rel="noopener">ФНС России</a> — налоги, ставки, льготы и личный кабинет.</li>'+
+'<li><a href="https://dom.gosuslugi.ru/" target="_blank" rel="noopener">ГИС ЖКХ</a> — тарифы, начисления и капремонт.</li>'+
+'<li><a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Госуслуги</a> — уведомления и выписки.</li>'+
+'</ul>'}
 };
 
 var SAVE_KEY='housingCalc_v1';
@@ -84,211 +124,7 @@ function resolvePair(monthlyId,rateId,label,next){if(hasValue(monthlyId)&&hasVal
 function attachPair(monthlyId,rateId,label){var h=function(){resolvePair(monthlyId,rateId,label,null);};document.getElementById(monthlyId).addEventListener('change',h);document.getElementById(rateId).addEventListener('change',h);}
 function toggleBlocks(){var t=document.getElementById('type').value;document.getElementById('flatBlock').className=t==='flat'?'':'hidden';document.getElementById('houseBlock').className=t==='house'?'':'hidden';}
 function calculate(){var t=document.getElementById('type').value;if(t!=='flat'){doCalculate();return;}var mC=hasValue('maintenanceMonthly')&&hasValue('maintenanceRate');var cC=hasValue('capitalMonthly')&&hasValue('capitalRate');if(mC){resolvePair('maintenanceMonthly','maintenanceRate','Содержание жилья',function(){if(hasValue('capitalMonthly')&&hasValue('capitalRate')){resolvePair('capitalMonthly','capitalRate','Капремонт',doCalculate);}else{doCalculate();}});return;}if(cC){resolvePair('capitalMonthly','capitalRate','Капремонт',doCalculate);return;}doCalculate();}
-function doCalculate(){
-var type=document.getElementById('type').value;
-var area=num('area'),cad=num('cadastral'),rate=num('propertyRate'),ben=num('benefitPercent'),prev=num('prevTax'),land=num('landTax');
-var ded=type==='flat'?20:50;
-var taxArea=Math.max(0,area-ded);
-var taxVal=area>0?cad*(taxArea/area):0;
-var raw=taxVal*(rate/100);
-var afterBen=raw*(1-Math.min(100,Math.max(0,ben))/100);
-var finalTax=afterBen,capped=false;
-if(prev>0&&afterBen>prev*1.1){finalTax=prev*1.1;capped=true;}
-var monthly=0,yearly=finalTax,details='';
-if(type==='flat'){
-var mm=num('maintenanceMonthly'),mr=num('maintenanceRate');
-var maint=mm>0?mm:(mr>0&&area>0?mr*area:0);
-var cm=num('capitalMonthly'),cr=num('capitalRate');
-var cap=cm>0?cm:(cr>0&&area>0?cr*area:0);
-monthly=maint+cap;
-yearly+=monthly*12;
-details='<p>Облагаемая площадь: '+fmtArea(taxArea)+' м² (вычет '+ded+' м²)</p>'+
-'<p>Облагаемая стоимость: '+fmtMoney(taxVal)+' ₽</p>'+
-'<p>Налог расчётный: '+fmtMoney(raw)+' ₽/год'+(ben>0?' (после льготы '+ben+'%: '+fmtMoney(afterBen)+' ₽)':'')+'</p>'+
-(capped?'<p><em>Применён лимит роста +10%</em></p>':'')+
-'<p>Налог к уплате: <strong>'+fmtMoney(finalTax)+' ₽/год</strong></p>'+
-'<p>Содержание жилья: <strong>'+fmtMoney(maint)+' ₽/мес</strong> / '+fmtMoney(maint*12)+' ₽/год</p>'+
-'<p>Капремонт: <strong>'+fmtMoney(cap)+' ₽/мес</strong> / '+fmtMoney(cap*12)+' ₽/год</p>';
-}else{
-yearly+=land;
-details='<p>Облагаемая площадь: '+fmtArea(taxArea)+' м² (вычет '+ded+' м²)</p>'+
-'<p>Облагаемая стоимость: '+fmtMoney(taxVal)+' ₽</p>'+
-'<p>Налог расчётный: '+fmtMoney(raw)+' ₽/год'+(ben>0?' (после льготы '+ben+'%: '+fmtMoney(afterBen)+' ₽)':'')+'</p>'+
-(capped?'<p><em>Применён лимит роста +10%</em></p>':'')+
-'<p>Налог к уплате: <strong>'+fmtMoney(finalTax)+' ₽/год</strong></p>'+
-'<p>Земельный налог: <strong>'+fmtMoney(land)+' ₽/год</strong></p>';
-}
-var totalMonth=monthly+finalTax/12;
-document.getElementById('result').innerHTML=details+'<hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0">'+
-'<p>Итого в месяц: <strong>'+fmtMoney(totalMonth)+' ₽</strong></p>'+
-'<p>Итого в год: <strong>'+fmtMoney(yearly)+' ₽</strong></p>';
-document.getElementById('jsStatus').textContent=' · скрипт активен';
-}
 
-function init(){
-  document.getElementById('type').addEventListener('change',toggleBlocks);
-  attachPair('maintenanceMonthly','maintenanceRate','Содержание жилья');
-  attachPair('capitalMonthly','capitalRate','Капремонт');
-  document.getElementById('btnCalc').addEventListener('click',calculate);
-  document.getElementById('btnPrint').addEventListener('click',function(){window.print();});
-  document.getElementById('btnSave').addEventListener('click',saveData);
-  document.getElementById('btnClear').addEventListener('click',clearSaved);
-  document.querySelectorAll('.help-btn').forEach(function(b){b.addEventListener('click',function(){openHelp(b.getAttribute('data-help'));});});
-  document.getElementById('btnZoom').addEventListener('click',toggleZoom);
-  document.getElementById('helpClose').addEventListener('click',closeHelp);
-  document.getElementById('helpModal').addEventListener('click',function(e){if(e.target===this)closeHelp();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeHelp();var m=document.getElementById('modal');m.classList.add('hidden');}});
-  loadData();toggleBlocks();
-  document.getElementById('jsStatus').textContent=' · скрипт активен';
-}
-window.addEventListener('DOMContentLoaded',init);
-window.calculate=calculate;window.saveData=saveData;window.clearSaved=clearSaved;window.openHelp=openHelp;window.closeHelp=closeHelp;
-</script>
-</head>
-<body>
-
-<div class="bg-art" aria-hidden="true">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#93c5fd" stroke-width="1"/>
-    </pattern>
-  </defs>
-  <rect width="1200" height="900" fill="#f8fbff"/>
-  <rect width="1200" height="900" fill="url(#grid)" opacity=".45"/>
-  <!-- Дом / план квартиры -->
-  <g stroke="#64748b" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="260" y="180" width="680" height="420" stroke-width="4"/>
-    <line x1="500" y1="180" x2="500" y2="420"/>
-    <line x1="500" y1="420" x2="260" y2="420"/>
-    <line x1="740" y1="180" x2="740" y2="600"/>
-    <line x1="740" y1="390" x2="940" y2="390"/>
-    <!-- Двери -->
-    <path d="M 500 330 A 70 70 0 0 1 570 400"/>
-    <line x1="500" y1="330" x2="500" y2="400"/>
-    <path d="M 740 470 A 70 70 0 0 0 810 540"/>
-    <line x1="740" y1="470" x2="810" y2="470"/>
-    <!-- Окна -->
-    <line x1="330" y1="180" x2="420" y2="180" stroke-width="6"/>
-    <line x1="560" y1="180" x2="680" y2="180" stroke-width="6"/>
-    <line x1="260" y1="260" x2="260" y2="360" stroke-width="6"/>
-    <line x1="940" y1="240" x2="940" y2="330" stroke-width="6"/>
-    <line x1="840" y1="600" x2="920" y2="600" stroke-width="6"/>
-  </g>
-  <!-- Размерные линии -->
-  <g stroke="#94a3b8" stroke-width="1.5">
-    <line x1="260" y1="140" x2="940" y2="140"/>
-    <line x1="260" y1="132" x2="260" y2="148"/>
-    <line x1="940" y1="132" x2="940" y2="148"/>
-    <line x1="210" y1="180" x2="210" y2="600"/>
-    <line x1="202" y1="180" x2="218" y2="180"/>
-    <line x1="202" y1="600" x2="218" y2="600"/>
-  </g>
-  <g fill="#64748b" font-family="monospace" font-size="16">
-    <text x="570" y="132">8.40 м</text>
-    <text x="120" y="400" transform="rotate(-90 120 400)">5.20 м</text>
-    <text x="300" y="230">КУХНЯ</text>
-    <text x="800" y="250">ЗАЛ</text>
-    <text x="300" y="520">СПАЛЬНЯ</text>
-    <text x="800" y="520">КАБИНЕТ</text>
-  </g>
-  <!-- Линейка -->
-  <g transform="translate(80 680) rotate(-18)">
-    <rect x="0" y="0" width="520" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-    <g stroke="#b45309" stroke-width="1.5">
-      <line x1="20" y1="0" x2="20" y2="18"/><line x1="40" y1="0" x2="40" y2="12"/>
-      <line x1="60" y1="0" x2="60" y2="18"/><line x1="80" y1="0" x2="80" y2="12"/>
-      <line x1="100" y1="0" x2="100" y2="22"/><line x1="120" y1="0" x2="120" y2="12"/>
-      <line x1="140" y1="0" x2="140" y2="18"/><line x1="160" y1="0" x2="160" y2="12"/>
-      <line x1="180" y1="0" x2="180" y2="18"/><line x1="200" y1="0" x2="200" y2="22"/>
-      <line x1="220" y1="0" x2="220" y2="12"/><line x1="240" y1="0" x2="240" y2="18"/>
-      <line x1="260" y1="0" x2="260" y2="12"/><line x1="280" y1="0" x2="280" y2="18"/>
-      <line x1="300" y1="0" x2="300" y2="22"/><line x1="320" y1="0" x2="320" y2="12"/>
-      <line x1="340" y1="0" x2="340" y2="18"/><line x1="360" y1="0" x2="360" y2="12"/>
-      <line x1="380" y1="0" x2="380" y2="18"/><line x1="400" y1="0" x2="400" y2="22"/>
-    </g>
-  </g>
-   <!-- Карандаш -->
-  <g transform="translate(760 610) rotate(-34)">
-    <rect x="0" y="0" width="300" height="32" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
-    <rect x="0" y="0" width="42" height="32" fill="#f87171" stroke="#991b1b" stroke-width="2"/>
-    <rect x="42" y="0" width="12" height="32" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
-    <polygon points="300,0 344,16 300,32" fill="#fcd34d" stroke="#b45309" stroke-width="2"/>
-    <polygon points="330,11 344,16 330,21" fill="#334155"/>
-  </g>
-</svg>
-</div>
-
-<div id="jsDiag"></div>
-
-<div id="pageWrap">
-<h1>Калькулятор расходов на жильё</h1>
-<p>Сравните ежемесячные и годовые расходы для квартиры и частного дома.</p>
-
-<div class="card">
-<label for="type">Тип жилья</label>
-<select id="type"><option value="flat">Квартира</option><option value="house">Частный дом</option></select>
-
-<div class="label-row"><label for="area">Площадь, м²</label><button type="button" class="help-btn" data-help="area">?</button></div>
-<input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
-
-<div class="row">
-<div><div class="label-row"><label for="cadastral">Кадастровая стоимость, ₽</label><button type="button" class="help-btn" data-help="cad">?</button></div><input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off"></div>
-<div><div class="label-row"><label for="propertyRate">Ставка налога, %</label><button type="button" class="help-btn" data-help="rate">?</button></div><input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off"></div>
-</div>
-
-<div class="row" style="margin-top:8px">
-<div><div class="label-row"><label for="benefitPercent">Льгота, % (если есть)</label><button type="button" class="help-btn" data-help="ben">?</button></div><input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off"></div>
-<div><div class="label-row"><label for="prevTax">Налог за прошлый год, ₽</label><button type="button" class="help-btn" data-help="prev">?</button></div><input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off"></div>
-</div>
-
-<div id="flatBlock" style="margin-top:12px">
-<div class="label-row"><label>Содержание жилья</label><button type="button" class="help-btn" data-help="maint">?</button></div>
-<div class="row">
-<div><label for="maintenanceMonthly">Общая сумма за месяц, ₽</label><input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off"></div>
-<div><label for="maintenanceRate">Ставка, ₽/м²</label><input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off"></div>
-</div>
-<div class="label-row"><label>Капремонт</label><button type="button" class="help-btn" data-help="cap">?</button></div>
-<div class="row">
-<div><label for="capitalMonthly">Общая сумма за месяц, ₽</label><input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off"></div>
-<div><label for="capitalRate">Ставка, ₽/м²</label><input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off"></div>
-</div>
-</div>
-
-<div id="houseBlock" class="hidden" style="margin-top:12px">
-<label for="landTax">Земельный налог, ₽/год</label>
-<input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
-</div>
-
-<div class="actions">
-<button id="btnCalc">Рассчитать</button>
-<button id="btnPrint" class="gray">Печать / PDF</button>
-<button id="btnSave" class="gray">Сохранить данные</button>
-<button id="btnClear" class="gray">Очистить сохранение</button>
-<span id="saveStatus" class="status"></span>
-</div>
-</div>
-
-<div class="card result" id="result"></div>
-
-<p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
-</div>
-
-<div id="helpModal" class="help-modal hidden">
-<div class="help-content">
-<div class="help-head"><h2 id="helpTitle"></h2><button type="button" id="btnZoom" class="zoom-btn">Увеличить текст</button></div>
-<div id="helpBody" class="help-scroll"></div>
-<button type="button" id="helpClose" class="help-close">Понятно</button>
-</div>
-</div>
-
-<div id="modal" class="modal hidden">
-<div class="modal-content">
-<p id="modalText"></p>
-<div class="modal-buttons"><button id="btnKeepMonthly"></button><button id="btnKeepRate" class="btn-secondary"></button></div>
-</div>
-</div>
-</body>
 function doCalculate(){
 var type=document.getElementById('type').value;
 var area=num('area'),cad=num('cadastral'),rate=num('propertyRate'),ben=num('benefitPercent'),prev=num('prevTax'),land=num('landTax');
@@ -496,4 +332,4 @@ window.calculate=calculate;window.saveData=saveData;window.clearSaved=clearSaved
 </div>
 </div>
 </body>
-      </html>                                                                                                                     </html>
+</html>
