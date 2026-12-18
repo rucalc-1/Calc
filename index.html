@@ -20,30 +20,25 @@
 
     .hidden { display: none !important; }
 
-    /* Строка с label + кнопка "?" */
     .label-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; }
     .label-row label { margin: 0; }
+
     .help-btn {
       flex: 0 0 auto;
-      width: 28px; height: 28px;
+      width: 30px; height: 30px;
       margin: 0; padding: 0;
       border-radius: 50%;
       border: 1px solid #cbd5e1;
       background: #f1f5f9;
       color: #64748b;
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
       transition: background .15s, color .15s, border-color .15s;
       touch-action: manipulation;
-      position: relative;
-    }
-    .help-btn::after {
-      content: "";
-      position: absolute;
-      inset: -8px;
+      -webkit-tap-highlight-color: transparent;
     }
     .help-btn:hover,
     .help-btn:focus-visible,
@@ -54,7 +49,6 @@
       outline: none;
     }
 
-    /* Размытие основного контента при открытой справке */
     #pageWrap {
       transition: filter .15s ease, opacity .15s ease;
     }
@@ -65,7 +59,6 @@
       user-select: none;
     }
 
-    /* Оверлей выбора при конфликте */
     .modal {
       position: fixed; inset: 0; background: rgba(0,0,0,.45);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -80,7 +73,6 @@
     .btn-secondary { background: #e5e7eb; color: #111; }
     .btn-secondary:hover { background: #d1d5db; }
 
-    /* Окно справки */
     .help-modal {
       position: fixed; inset: 0; z-index: 200;
       display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -130,14 +122,14 @@
         <div>
           <div class="label-row">
             <label for="cadastral">Кадастровая стоимость, ₽</label>
-            <button type="button" class="help-btn" onclick="openHelp('cadastral')" aria-label="Справка: кадастровая стоимость">?</button>
+            <button type="button" class="help-btn" data-help="cadastral" aria-label="Справка: кадастровая стоимость">?</button>
           </div>
           <input type="number" id="cadastral" value="3000000" min="0" step="10000" inputmode="numeric">
         </div>
         <div>
           <div class="label-row">
             <label for="propertyRate">Ставка налога, %</label>
-            <button type="button" class="help-btn" onclick="openHelp('rate')" aria-label="Справка: ставка налога">?</button>
+            <button type="button" class="help-btn" data-help="rate" aria-label="Справка: ставка налога">?</button>
           </div>
           <input type="number" id="propertyRate" value="0.3" min="0" max="2.5" step="0.01" inputmode="decimal">
         </div>
@@ -147,14 +139,14 @@
         <div>
           <div class="label-row">
             <label for="benefitPercent">Льгота, % (если есть)</label>
-            <button type="button" class="help-btn" onclick="openHelp('benefit')" aria-label="Справка: льгота">?</button>
+            <button type="button" class="help-btn" data-help="benefit" aria-label="Справка: льгота">?</button>
           </div>
           <input type="number" id="benefitPercent" value="0" min="0" max="100" step="1" inputmode="numeric">
         </div>
         <div>
           <div class="label-row">
             <label for="prevTax">Налог за прошлый год, ₽</label>
-            <button type="button" class="help-btn" onclick="openHelp('prevTax')" aria-label="Справка: налог за прошлый год">?</button>
+            <button type="button" class="help-btn" data-help="prevTax" aria-label="Справка: налог за прошлый год">?</button>
           </div>
           <input type="number" id="prevTax" min="0" step="1" placeholder="необязательно" inputmode="decimal">
         </div>
@@ -202,7 +194,6 @@
     </p>
   </div>
 
-  <!-- Окно выбора при конфликте -->
   <div id="modal" class="modal hidden">
     <div class="modal-content">
       <p id="modalText"></p>
@@ -213,17 +204,15 @@
     </div>
   </div>
 
-  <!-- Окно справки -->
   <div id="helpModal" class="help-modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="help-content">
       <h2 id="helpTitle"></h2>
       <div id="helpBody"></div>
-      <button type="button" class="help-close" onclick="closeHelp()">Понятно</button>
+      <button type="button" class="help-close" id="helpClose">Понятно</button>
     </div>
   </div>
 
   <script>
-    /* ---------- Справка ---------- */
     const helpData = {
       cadastral: {
         title: 'Кадастровая стоимость',
@@ -293,6 +282,18 @@
       document.getElementById('pageWrap').classList.remove('page-blurred');
     }
 
+    window.openHelp = openHelp;
+    window.closeHelp = closeHelp;
+
+    document.querySelectorAll('.help-btn').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openHelp(this.getAttribute('data-help'));
+      });
+    });
+
+    document.getElementById('helpClose').addEventListener('click', closeHelp);
     document.getElementById('helpModal').addEventListener('click', function (e) {
       if (e.target === this) closeHelp();
     });
@@ -300,7 +301,6 @@
       if (e.key === 'Escape') closeHelp();
     });
 
-    /* ---------- Логика калькулятора ---------- */
     function hasValue(id) {
       const v = document.getElementById(id).value.trim();
       return v !== '' && Number(v) > 0;
@@ -452,4 +452,5 @@
         details = `
           <p>Облагаемая площадь: ${taxableArea.toFixed(0)} м² (вычет ${deduction} м²)</p>
           <p>Облагаемая стоимость: ${taxableValue.toFixed(0)} ₽</p>
-          <p>Налог на имущество (расчётный): ${rawTax.toFixed(0)} ₽/год${benefitPercent > 0 ? ` (после льготы ${benefitPercent}%: ${afterBenefit.toF
+          <p>Налог на имущество (расчётный): ${rawTax.toFixed(0)} ₽/год${benefitPercent > 0 ? ` (после льготы ${benefitPercent}%: ${afterBenefit.toFixed(0)} ₽)` : ''}</p>
+          ${cap
