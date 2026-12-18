@@ -289,4 +289,211 @@ window.calculate=calculate;window.saveData=saveData;window.clearSaved=clearSaved
 </div>
 </div>
 </body>
-                                                                                                                       </html>
+function doCalculate(){
+var type=document.getElementById('type').value;
+var area=num('area'),cad=num('cadastral'),rate=num('propertyRate'),ben=num('benefitPercent'),prev=num('prevTax'),land=num('landTax');
+var ded=type==='flat'?20:50;
+var taxArea=Math.max(0,area-ded);
+var taxVal=area>0?cad*(taxArea/area):0;
+var raw=taxVal*(rate/100);
+var afterBen=raw*(1-Math.min(100,Math.max(0,ben))/100);
+var finalTax=afterBen,capped=false;
+if(prev>0&&afterBen>prev*1.1){finalTax=prev*1.1;capped=true;}
+var monthly=0,yearly=finalTax,details='';
+if(type==='flat'){
+var mm=num('maintenanceMonthly'),mr=num('maintenanceRate');
+var maint=mm>0?mm:(mr>0&&area>0?mr*area:0);
+var cm=num('capitalMonthly'),cr=num('capitalRate');
+var cap=cm>0?cm:(cr>0&&area>0?cr*area:0);
+monthly=maint+cap;
+yearly+=monthly*12;
+details='<p>Облагаемая площадь: '+fmtArea(taxArea)+' м² (вычет '+ded+' м²)</p>'+
+'<p>Облагаемая стоимость: '+fmtMoney(taxVal)+' ₽</p>'+
+'<p>Налог расчётный: '+fmtMoney(raw)+' ₽/год'+(ben>0?' (после льготы '+ben+'%: '+fmtMoney(afterBen)+' ₽)':'')+'</p>'+
+(capped?'<p><em>Применён лимит роста +10%</em></p>':'')+
+'<p>Налог к уплате: <strong>'+fmtMoney(finalTax)+' ₽/год</strong></p>'+
+'<p>Содержание жилья: <strong>'+fmtMoney(maint)+' ₽/мес</strong> / '+fmtMoney(maint*12)+' ₽/год</p>'+
+'<p>Капремонт: <strong>'+fmtMoney(cap)+' ₽/мес</strong> / '+fmtMoney(cap*12)+' ₽/год</p>';
+}else{
+yearly+=land;
+details='<p>Облагаемая площадь: '+fmtArea(taxArea)+' м² (вычет '+ded+' м²)</p>'+
+'<p>Облагаемая стоимость: '+fmtMoney(taxVal)+' ₽</p>'+
+'<p>Налог расчётный: '+fmtMoney(raw)+' ₽/год'+(ben>0?' (после льготы '+ben+'%: '+fmtMoney(afterBen)+' ₽)':'')+'</p>'+
+(capped?'<p><em>Применён лимит роста +10%</em></p>':'')+
+'<p>Налог к уплате: <strong>'+fmtMoney(finalTax)+' ₽/год</strong></p>'+
+'<p>Земельный налог: <strong>'+fmtMoney(land)+' ₽/год</strong></p>';
+}
+var totalMonth=monthly+finalTax/12;
+document.getElementById('result').innerHTML=details+'<hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0">'+
+'<p>Итого в месяц: <strong>'+fmtMoney(totalMonth)+' ₽</strong></p>'+
+'<p>Итого в год: <strong>'+fmtMoney(yearly)+' ₽</strong></p>';
+document.getElementById('jsStatus').textContent=' · скрипт активен';
+}
+
+function init(){
+  document.getElementById('type').addEventListener('change',toggleBlocks);
+  attachPair('maintenanceMonthly','maintenanceRate','Содержание жилья');
+  attachPair('capitalMonthly','capitalRate','Капремонт');
+  document.getElementById('btnCalc').addEventListener('click',calculate);
+  document.getElementById('btnPrint').addEventListener('click',function(){window.print();});
+  document.getElementById('btnSave').addEventListener('click',saveData);
+  document.getElementById('btnClear').addEventListener('click',clearSaved);
+  document.getElementById('btnNews').addEventListener('click',function(){openHelp('news2027');});
+  document.getElementById('btnCost').addEventListener('click',function(){openHelp('cost2027');});
+  document.querySelectorAll('.help-btn').forEach(function(b){b.addEventListener('click',function(){openHelp(b.getAttribute('data-help'));});});
+  document.getElementById('btnZoom').addEventListener('click',toggleZoom);
+  document.getElementById('helpClose').addEventListener('click',closeHelp);
+  document.getElementById('helpModal').addEventListener('click',function(e){if(e.target===this)closeHelp();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeHelp();var m=document.getElementById('modal');m.classList.add('hidden');}});
+  loadData();toggleBlocks();
+  document.getElementById('jsStatus').textContent=' · скрипт активен';
+}
+window.addEventListener('DOMContentLoaded',init);
+window.calculate=calculate;window.saveData=saveData;window.clearSaved=clearSaved;window.openHelp=openHelp;window.closeHelp=closeHelp;
+</script>
+</head>
+<body>
+
+<div class="bg-art" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#93c5fd" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="900" fill="#f8fbff"/>
+  <rect width="1200" height="900" fill="url(#grid)" opacity=".45"/>
+  <g stroke="#64748b" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="260" y="180" width="680" height="420" stroke-width="4"/>
+    <line x1="500" y1="180" x2="500" y2="420"/>
+    <line x1="500" y1="420" x2="260" y2="420"/>
+    <line x1="740" y1="180" x2="740" y2="600"/>
+    <line x1="740" y1="390" x2="940" y2="390"/>
+    <path d="M 500 330 A 70 70 0 0 1 570 400"/>
+    <line x1="500" y1="330" x2="500" y2="400"/>
+    <path d="M 740 470 A 70 70 0 0 0 810 540"/>
+    <line x1="740" y1="470" x2="810" y2="470"/>
+    <line x1="330" y1="180" x2="420" y2="180" stroke-width="6"/>
+    <line x1="560" y1="180" x2="680" y2="180" stroke-width="6"/>
+    <line x1="260" y1="260" x2="260" y2="360" stroke-width="6"/>
+    <line x1="940" y1="240" x2="940" y2="330" stroke-width="6"/>
+    <line x1="840" y1="600" x2="920" y2="600" stroke-width="6"/>
+  </g>
+  <g stroke="#94a3b8" stroke-width="1.5">
+    <line x1="260" y1="140" x2="940" y2="140"/>
+    <line x1="260" y1="132" x2="260" y2="148"/>
+    <line x1="940" y1="132" x2="940" y2="148"/>
+    <line x1="210" y1="180" x2="210" y2="600"/>
+    <line x1="202" y1="180" x2="218" y2="180"/>
+    <line x1="202" y1="600" x2="218" y2="600"/>
+  </g>
+  <g fill="#64748b" font-family="monospace" font-size="16">
+    <text x="570" y="132">8.40 м</text>
+    <text x="120" y="400" transform="rotate(-90 120 400)">5.20 м</text>
+    <text x="300" y="230">КУХНЯ</text>
+    <text x="800" y="250">ЗАЛ</text>
+    <text x="300" y="520">СПАЛЬНЯ</text>
+    <text x="800" y="520">КАБИНЕТ</text>
+  </g>
+  <g transform="translate(80 680) rotate(-18)">
+    <rect x="0" y="0" width="520" height="54" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <g stroke="#b45309" stroke-width="1.5">
+      <line x1="20" y1="0" x2="20" y2="18"/><line x1="40" y1="0" x2="40" y2="12"/>
+      <line x1="60" y1="0" x2="60" y2="18"/><line x1="80" y1="0" x2="80" y2="12"/>
+      <line x1="100" y1="0" x2="100" y2="22"/><line x1="120" y1="0" x2="120" y2="12"/>
+      <line x1="140" y1="0" x2="140" y2="18"/><line x1="160" y1="0" x2="160" y2="12"/>
+      <line x1="180" y1="0" x2="180" y2="18"/><line x1="200" y1="0" x2="200" y2="22"/>
+      <line x1="220" y1="0" x2="220" y2="12"/><line x1="240" y1="0" x2="240" y2="18"/>
+      <line x1="260" y1="0" x2="260" y2="12"/><line x1="280" y1="0" x2="280" y2="18"/>
+      <line x1="300" y1="0" x2="300" y2="22"/><line x1="320" y1="0" x2="320" y2="12"/>
+      <line x1="340" y1="0" x2="340" y2="18"/><line x1="360" y1="0" x2="360" y2="12"/>
+      <line x1="380" y1="0" x2="380" y2="18"/><line x1="400" y1="0" x2="400" y2="22"/>
+    </g>
+  </g>
+  <g transform="translate(760 610) rotate(-34)">
+    <rect x="0" y="0" width="300" height="32" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+    <rect x="0" y="0" width="42" height="32" fill="#f87171" stroke="#991b1b" stroke-width="2"/>
+    <rect x="42" y="0" width="12" height="32" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+    <polygon points="300,0 344,16 300,32" fill="#fcd34d" stroke="#b45309" stroke-width="2"/>
+    <polygon points="330,11 344,16 330,21" fill="#334155"/>
+  </g>
+</svg>
+</div>
+
+<div id="jsDiag"></div>
+
+<div id="pageWrap">
+<div class="header-row">
+  <h1>Калькулятор расходов на жильё</h1>
+  <div class="header-btns">
+    <button type="button" id="btnNews" class="news-btn">Нововведения ЖКХ 2027</button>
+    <button type="button" id="btnCost" class="news-btn alt">Удорожание жилья и земли 2027</button>
+  </div>
+</div>
+<p>Сравните ежемесячные и годовые расходы для квартиры и частного дома.</p>
+
+<div class="card">
+<label for="type">Тип жилья</label>
+<select id="type"><option value="flat">Квартира</option><option value="house">Частный дом</option></select>
+
+<div class="label-row"><label for="area">Площадь, м²</label><button type="button" class="help-btn" data-help="area">?</button></div>
+<input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
+
+<div class="row">
+<div><div class="label-row"><label for="cadastral">Кадастровая стоимость, ₽</label><button type="button" class="help-btn" data-help="cad">?</button></div><input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off"></div>
+<div><div class="label-row"><label for="propertyRate">Ставка налога, %</label><button type="button" class="help-btn" data-help="rate">?</button></div><input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off"></div>
+</div>
+
+<div class="row" style="margin-top:8px">
+<div><div class="label-row"><label for="benefitPercent">Льгота, % (если есть)</label><button type="button" class="help-btn" data-help="ben">?</button></div><input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off"></div>
+<div><div class="label-row"><label for="prevTax">Налог за прошлый год, ₽</label><button type="button" class="help-btn" data-help="prev">?</button></div><input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off"></div>
+</div>
+
+<div id="flatBlock" style="margin-top:12px">
+<div class="label-row"><label>Содержание жилья</label><button type="button" class="help-btn" data-help="maint">?</button></div>
+<div class="row">
+<div><label for="maintenanceMonthly">Общая сумма за месяц, ₽</label><input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off"></div>
+<div><label for="maintenanceRate">Ставка, ₽/м²</label><input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off"></div>
+</div>
+<div class="label-row"><label>Капремонт</label><button type="button" class="help-btn" data-help="cap">?</button></div>
+<div class="row">
+<div><label for="capitalMonthly">Общая сумма за месяц, ₽</label><input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off"></div>
+<div><label for="capitalRate">Ставка, ₽/м²</label><input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off"></div>
+</div>
+</div>
+
+<div id="houseBlock" class="hidden" style="margin-top:12px">
+<label for="landTax">Земельный налог, ₽/год</label>
+<input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
+</div>
+
+<div class="actions">
+<button id="btnCalc">Рассчитать</button>
+<button id="btnPrint" class="gray">Печать / PDF</button>
+<button id="btnSave" class="gray">Сохранить данные</button>
+<button id="btnClear" class="gray">Очистить сохранение</button>
+<span id="saveStatus" class="status"></span>
+</div>
+</div>
+
+<div class="card result" id="result"></div>
+
+<p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
+</div>
+
+<div id="helpModal" class="help-modal hidden">
+<div class="help-content">
+<div class="help-head"><h2 id="helpTitle"></h2><button type="button" id="btnZoom" class="zoom-btn">Увеличить текст</button></div>
+<div id="helpBody" class="help-scroll"></div>
+<button type="button" id="helpClose" class="help-close">Понятно</button>
+</div>
+</div>
+
+<div id="modal" class="modal hidden">
+<div class="modal-content">
+<p id="modalText"></p>
+<div class="modal-buttons"><button id="btnKeepMonthly"></button><button id="btnKeepRate" class="btn-secondary"></button></div>
+</div>
+</div>
+</body>
+      </html>                                                                                                                     </html>
