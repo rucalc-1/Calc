@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Калькулятор расходов на жильё в России</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 16px; background: #f7f7f7; }
+    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 30px auto; padding: 0 16px; background: #f7f7f7; color: #111; }
     h1 { font-size: 1.5rem; }
     .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 16px; }
     label { display: block; margin: 10px 0 4px; font-weight: 500; font-size: .95rem; }
@@ -16,7 +16,8 @@
     button:hover { background: #1d4ed8; }
     .result { margin-top: 20px; font-size: 1.05rem; line-height: 1.6; }
     .result strong { font-size: 1.15rem; }
-    .note { font-size: .85rem; color: #666; margin-top: 12px; }
+    .note { font-size: .85rem; color: #666; margin-top: 12px; line-height: 1.4; }
+    .hint { font-size: .8rem; color: #666; margin-top: 4px; }
 
     .hidden { display: none !important; }
 
@@ -35,7 +36,7 @@
     .btn-secondary { background: #e5e7eb; color: #111; }
     .btn-secondary:hover { background: #d1d5db; }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .row { flex-direction: column; gap: 0; }
     }
   </style>
@@ -52,12 +53,34 @@
     </select>
 
     <label for="area">Площадь, м²</label>
-    <input type="number" id="area" value="60" min="1" inputmode="numeric">
+    <input type="number" id="area" value="69" min="1" inputmode="numeric">
 
-    <label for="cadastral">Кадастровая стоимость, ₽</label>
-    <input type="number" id="cadastral" value="5000000" min="0" step="10000" inputmode="numeric">
+    <label>Налог на имущество (кадастровая стоимость)</label>
+    <div class="row">
+      <div>
+        <label for="cadastral">Кадастровая стоимость, ₽</label>
+        <input type="number" id="cadastral" value="3000000" min="0" step="10000" inputmode="numeric">
+      </div>
+      <div>
+        <label for="propertyRate">Ставка налога, %</label>
+        <input type="number" id="propertyRate" value="0.3" min="0" max="2.5" step="0.01" inputmode="decimal">
+      </div>
+    </div>
+    <div class="hint">Для Самары — 0,3%. Базовая федеральная — 0,1%. Уточняйте ставку вашего муниципалитета.</div>
 
-    <div id="flatBlock">
+    <div class="row" style="margin-top: 10px;">
+      <div>
+        <label for="benefitPercent">Льгота, % (если есть)</label>
+        <input type="number" id="benefitPercent" value="0" min="0" max="100" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="prevTax">Налог за прошлый год, ₽ (необязательно)</label>
+        <input type="number" id="prevTax" min="0" step="1" placeholder="для лимита +10%" inputmode="decimal">
+      </div>
+    </div>
+    <div class="hint">Вычет: 20 м² для квартиры, 50 м² для дома. Если указан прошлый налог, рост ограничивается 10% в год (ст. 408 НК РФ).</div>
+
+    <div id="flatBlock" style="margin-top: 14px;">
       <label>Содержание жилья</label>
       <div class="row">
         <div>
@@ -83,7 +106,7 @@
       </div>
     </div>
 
-    <div id="houseBlock" class="hidden">
+    <div id="houseBlock" class="hidden" style="margin-top: 14px;">
       <label for="landTax">Земельный налог, ₽/год</label>
       <input type="number" id="landTax" value="3000" min="0" step="100" inputmode="numeric">
     </div>
@@ -93,7 +116,10 @@
 
   <div class="card result" id="result"></div>
 
-  <p class="note">Ставки и тарифы — ориентировочные (средние по РФ на 2026 г.). Для точного расчёта уточняйте местные значения.</p>
+  <p class="note">
+    Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС (сервис «Справочная информация о ставках и льготах»).
+    Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом.
+  </p>
 
   <!-- Модальное окно выбора -->
   <div id="modal" class="modal hidden">
@@ -107,13 +133,11 @@
   </div>
 
   <script>
-    // Проверка: поле заполнено положительным числом
     function hasValue(id) {
       const v = document.getElementById(id).value.trim();
       return v !== '' && Number(v) > 0;
     }
 
-    // Показ окна выбора при конфликте
     function showChoiceModal(label, monthlyVal, rateVal, onKeepMonthly, onKeepRate) {
       document.getElementById('modalText').textContent =
         `Для «${label}» заполнены оба поля. Оставьте только один параметр — второе поле будет очищено.`;
@@ -136,7 +160,6 @@
       document.getElementById('modal').classList.remove('hidden');
     }
 
-    // Разрешение конфликта пары полей
     function resolvePair(monthlyId, rateId, label, next) {
       if (hasValue(monthlyId) && hasValue(rateId)) {
         const mVal = document.getElementById(monthlyId).value.trim();
@@ -158,7 +181,6 @@
       return true;
     }
 
-    // Слушатели на изменение полей
     function attachPairListeners(monthlyId, rateId, label) {
       const handler = () => resolvePair(monthlyId, rateId, label, null);
       document.getElementById(monthlyId).addEventListener('change', handler);
@@ -168,7 +190,6 @@
     attachPairListeners('maintenanceMonthly', 'maintenanceRate', 'Содержание жилья');
     attachPairListeners('capitalMonthly', 'capitalRate', 'Капремонт');
 
-    // Переключение блоков квартира/дом
     function toggleBlocks() {
       const type = document.getElementById('type').value;
       document.getElementById('flatBlock').classList.toggle('hidden', type !== 'flat');
@@ -177,7 +198,6 @@
     document.getElementById('type').addEventListener('change', toggleBlocks);
     toggleBlocks();
 
-    // Кнопка «Рассчитать»
     function calculate() {
       const type = document.getElementById('type').value;
       if (type !== 'flat') {
@@ -207,23 +227,36 @@
       doCalculate();
     }
 
-    // Сам расчёт
     function doCalculate() {
       const type = document.getElementById('type').value;
       const area = +document.getElementById('area').value || 0;
       const cadastral = +document.getElementById('cadastral').value || 0;
+      const ratePercent = +document.getElementById('propertyRate').value || 0;
+      const benefitPercent = +document.getElementById('benefitPercent').value || 0;
+      const prevTax = +document.getElementById('prevTax').value || 0;
       const landTax = +document.getElementById('landTax').value || 0;
 
-      let propertyTax = 0;
-      if (area > 0 && cadastral > 0) {
-        const deduction = type === 'flat' ? 20 : 50;
-        const taxableArea = Math.max(0, area - deduction);
-        const taxableValue = cadastral * (taxableArea / area);
-        propertyTax = taxableValue * 0.001;
+      // Налог на имущество
+      const deduction = type === 'flat' ? 20 : 50;
+      const taxableArea = Math.max(0, area - deduction);
+      const taxableValue = area > 0 ? cadastral * (taxableArea / area) : 0;
+
+      let rawTax = taxableValue * (ratePercent / 100);
+      let afterBenefit = rawTax * (1 - Math.min(100, Math.max(0, benefitPercent)) / 100);
+
+      let finalTax = afterBenefit;
+      let capApplied = false;
+
+      if (prevTax > 0) {
+        const maxAllowed = prevTax * 1.1;
+        if (afterBenefit > maxAllowed) {
+          finalTax = maxAllowed;
+          capApplied = true;
+        }
       }
 
       let monthly = 0;
-      let yearly = propertyTax;
+      let yearly = finalTax;
       let details = '';
 
       if (type === 'flat') {
@@ -239,26 +272,35 @@
         yearly += monthly * 12;
 
         details = `
-          <p>Налог на имущество: <strong>${propertyTax.toFixed(0)} ₽/год</strong></p>
+          <p>Облагаемая площадь: ${taxableArea.toFixed(0)} м² (вычет ${deduction} м²)</p>
+          <p>Облагаемая стоимость: ${taxableValue.toFixed(0)} ₽</p>
+          <p>Налог на имущество (расчётный): ${rawTax.toFixed(0)} ₽/год${benefitPercent > 0 ? ` (после льготы ${benefitPercent}%: ${afterBenefit.toFixed(0)} ₽)` : ''}</p>
+          ${capApplied ? `<p><em>Применён лимит роста +10% от прошлого года</em></p>` : ''}
+          <p>Налог на имущество к уплате: <strong>${finalTax.toFixed(0)} ₽/год</strong></p>
           <p>Содержание жилья: <strong>${maintenance.toFixed(0)} ₽/мес</strong></p>
           <p>Капремонт: <strong>${capital.toFixed(0)} ₽/мес</strong></p>
         `;
       } else {
         yearly += landTax;
         details = `
-          <p>Налог на имущество: <strong>${propertyTax.toFixed(0)} ₽/год</strong></p>
+          <p>Облагаемая площадь: ${taxableArea.toFixed(0)} м² (вычет ${deduction} м²)</p>
+          <p>Облагаемая стоимость: ${taxableValue.toFixed(0)} ₽</p>
+          <p>Налог на имущество (расчётный): ${rawTax.toFixed(0)} ₽/год${benefitPercent > 0 ? ` (после льготы ${benefitPercent}%: ${afterBenefit.toFixed(0)} ₽)` : ''}</p>
+          ${capApplied ? `<p><em>Применён лимит роста +10% от прошлого года</em></p>` : ''}
+          <p>Налог на имущество к уплате: <strong>${finalTax.toFixed(0)} ₽/год</strong></p>
           <p>Земельный налог: <strong>${landTax.toFixed(0)} ₽/год</strong></p>
         `;
       }
 
-      const monthlyTotal = monthly + propertyTax / 12;
+      const monthlyTotal = monthly + finalTax / 12;
 
       document.getElementById('result').innerHTML = `
         ${details}
+        <hr style="border:none; border-top:1px solid #eee; margin:12px 0;">
         <p>Итого в месяц: <strong>${monthlyTotal.toFixed(0)} ₽</strong></p>
         <p>Итого в год: <strong>${yearly.toFixed(0)} ₽</strong></p>
       `;
     }
   </script>
 </body>
-</html>
+        </html>
