@@ -164,15 +164,6 @@ details='<p>Облагаемая площадь: '+fmtArea(taxArea)+' м² (вы
 '<p>Налог расчётный: '+fmtMoney(raw)+' ₽/год'+(ben>0?' (после льготы '+ben+'%: '+fmtMoney(afterBen)+' ₽)':'')+'</p>'+
 (capped?'<p><em>Применён лимит роста +10%</em></p>':'')+
 '<p>Налог к уплате: <strong>'+fmtMoney(finalTax)+' ₽/год</strong></p>'+
-'<p>Содержание жилья: <strong>'+fmtMoney(maint)+' ₽/мес</strong> / '+fmtMoney(maint*12)+' ₽/год</p>'+
-'<p>Капремонт: <strong>'+fmtMoney(cap)+' ₽/мес</strong> / '+fmtMoney(cap*12)+' ₽/год</p>';
-}else{
-yearly+=land;
-details='<p>Облагаемая площадь: '+fmtArea(taxArea)+' м² (вычет '+ded+' м²)</p>'+
-'<p>Облагаемая стоимость: '+fmtMoney(taxVal)+' ₽</p>'+
-'<p>Налог расчётный: '+fmtMoney(raw)+' ₽/год'+(ben>0?' (после льготы '+ben+'%: '+fmtMoney(afterBen)+' ₽)':'')+'</p>'+
-(capped?'<p><em>Применён лимит роста +10%</em></p>':'')+
-'<p>Налог к уплате: <strong>'+fmtMoney(finalTax)+' ₽/год</strong></p>'+
 '<p>Земельный налог: <strong>'+fmtMoney(land)+' ₽/год</strong></p>';
 }
 var totalMonth=monthly+finalTax/12;
