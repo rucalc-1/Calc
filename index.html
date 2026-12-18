@@ -21,29 +21,48 @@
     .hidden { display: none !important; }
 
     /* Строка с label + кнопка "?" */
-    .label-row { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; }
+    .label-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; }
     .label-row label { margin: 0; }
     .help-btn {
       flex: 0 0 auto;
-      width: 20px; height: 20px;
+      width: 28px; height: 28px;
       margin: 0; padding: 0;
       border-radius: 50%;
       border: 1px solid #cbd5e1;
       background: #f1f5f9;
       color: #64748b;
-      font-size: 12px;
+      font-size: 15px;
       line-height: 1;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
       transition: background .15s, color .15s, border-color .15s;
+      touch-action: manipulation;
+      position: relative;
+    }
+    .help-btn::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
     }
     .help-btn:hover,
-    .help-btn:focus-visible {
+    .help-btn:focus-visible,
+    .help-btn:active {
       background: #e2e8f0;
       color: #0f172a;
       border-color: #94a3b8;
       outline: none;
+    }
+
+    /* Размытие основного контента при открытой справке */
+    #pageWrap {
+      transition: filter .15s ease, opacity .15s ease;
+    }
+    #pageWrap.page-blurred {
+      filter: blur(3px);
+      opacity: 0.7;
+      pointer-events: none;
+      user-select: none;
     }
 
     /* Оверлей выбора при конфликте */
@@ -61,13 +80,11 @@
     .btn-secondary { background: #e5e7eb; color: #111; }
     .btn-secondary:hover { background: #d1d5db; }
 
-    /* Оверлей справки с размытием фона */
+    /* Окно справки */
     .help-modal {
       position: fixed; inset: 0; z-index: 200;
       display: flex; align-items: center; justify-content: center; padding: 16px;
       background: rgba(15, 23, 42, .35);
-      -webkit-backdrop-filter: blur(4px);
-      backdrop-filter: blur(4px);
     }
     .help-content {
       background: #fff; border-radius: 14px; padding: 22px; max-width: 560px; width: 100%;
@@ -94,93 +111,96 @@
   </style>
 </head>
 <body>
-  <h1>Калькулятор расходов на жильё</h1>
-  <p>Сравните ежемесячные и годовые расходы для квартиры и частного дома.</p>
 
-  <div class="card">
-    <label for="type">Тип жилья</label>
-    <select id="type">
-      <option value="flat">Квартира</option>
-      <option value="house">Частный дом</option>
-    </select>
+  <div id="pageWrap">
+    <h1>Калькулятор расходов на жильё</h1>
+    <p>Сравните ежемесячные и годовые расходы для квартиры и частного дома.</p>
 
-    <label for="area">Площадь, м²</label>
-    <input type="number" id="area" value="69" min="1" inputmode="numeric">
+    <div class="card">
+      <label for="type">Тип жилья</label>
+      <select id="type">
+        <option value="flat">Квартира</option>
+        <option value="house">Частный дом</option>
+      </select>
 
-    <div class="row">
-      <div>
-        <div class="label-row">
-          <label for="cadastral">Кадастровая стоимость, ₽</label>
-          <button type="button" class="help-btn" data-help="cadastral" aria-label="Справка: кадастровая стоимость">?</button>
-        </div>
-        <input type="number" id="cadastral" value="3000000" min="0" step="10000" inputmode="numeric">
-      </div>
-      <div>
-        <div class="label-row">
-          <label for="propertyRate">Ставка налога, %</label>
-          <button type="button" class="help-btn" data-help="rate" aria-label="Справка: ставка налога">?</button>
-        </div>
-        <input type="number" id="propertyRate" value="0.3" min="0" max="2.5" step="0.01" inputmode="decimal">
-      </div>
-    </div>
+      <label for="area">Площадь, м²</label>
+      <input type="number" id="area" value="69" min="1" inputmode="numeric">
 
-    <div class="row" style="margin-top: 10px;">
-      <div>
-        <div class="label-row">
-          <label for="benefitPercent">Льгота, % (если есть)</label>
-          <button type="button" class="help-btn" data-help="benefit" aria-label="Справка: льгота">?</button>
-        </div>
-        <input type="number" id="benefitPercent" value="0" min="0" max="100" step="1" inputmode="numeric">
-      </div>
-      <div>
-        <div class="label-row">
-          <label for="prevTax">Налог за прошлый год, ₽</label>
-          <button type="button" class="help-btn" data-help="prevTax" aria-label="Справка: налог за прошлый год">?</button>
-        </div>
-        <input type="number" id="prevTax" min="0" step="1" placeholder="необязательно" inputmode="decimal">
-      </div>
-    </div>
-
-    <div id="flatBlock" style="margin-top: 14px;">
-      <label>Содержание жилья</label>
       <div class="row">
         <div>
-          <label for="maintenanceMonthly">Общая сумма за месяц, ₽</label>
-          <input type="number" id="maintenanceMonthly" min="0" step="1" placeholder="например, 2500" inputmode="decimal">
+          <div class="label-row">
+            <label for="cadastral">Кадастровая стоимость, ₽</label>
+            <button type="button" class="help-btn" onclick="openHelp('cadastral')" aria-label="Справка: кадастровая стоимость">?</button>
+          </div>
+          <input type="number" id="cadastral" value="3000000" min="0" step="10000" inputmode="numeric">
         </div>
         <div>
-          <label for="maintenanceRate">Ставка, ₽/м²</label>
-          <input type="number" id="maintenanceRate" min="0" step="0.01" placeholder="например, 31.5" inputmode="decimal">
+          <div class="label-row">
+            <label for="propertyRate">Ставка налога, %</label>
+            <button type="button" class="help-btn" onclick="openHelp('rate')" aria-label="Справка: ставка налога">?</button>
+          </div>
+          <input type="number" id="propertyRate" value="0.3" min="0" max="2.5" step="0.01" inputmode="decimal">
         </div>
       </div>
 
-      <label>Капремонт</label>
-      <div class="row">
+      <div class="row" style="margin-top: 10px;">
         <div>
-          <label for="capitalMonthly">Общая сумма за месяц, ₽</label>
-          <input type="number" id="capitalMonthly" min="0" step="1" placeholder="например, 950" inputmode="decimal">
+          <div class="label-row">
+            <label for="benefitPercent">Льгота, % (если есть)</label>
+            <button type="button" class="help-btn" onclick="openHelp('benefit')" aria-label="Справка: льгота">?</button>
+          </div>
+          <input type="number" id="benefitPercent" value="0" min="0" max="100" step="1" inputmode="numeric">
         </div>
         <div>
-          <label for="capitalRate">Ставка, ₽/м²</label>
-          <input type="number" id="capitalRate" min="0" step="0.01" placeholder="например, 15.94" inputmode="decimal">
+          <div class="label-row">
+            <label for="prevTax">Налог за прошлый год, ₽</label>
+            <button type="button" class="help-btn" onclick="openHelp('prevTax')" aria-label="Справка: налог за прошлый год">?</button>
+          </div>
+          <input type="number" id="prevTax" min="0" step="1" placeholder="необязательно" inputmode="decimal">
         </div>
       </div>
+
+      <div id="flatBlock" style="margin-top: 14px;">
+        <label>Содержание жилья</label>
+        <div class="row">
+          <div>
+            <label for="maintenanceMonthly">Общая сумма за месяц, ₽</label>
+            <input type="number" id="maintenanceMonthly" min="0" step="1" placeholder="например, 2500" inputmode="decimal">
+          </div>
+          <div>
+            <label for="maintenanceRate">Ставка, ₽/м²</label>
+            <input type="number" id="maintenanceRate" min="0" step="0.01" placeholder="например, 31.5" inputmode="decimal">
+          </div>
+        </div>
+
+        <label>Капремонт</label>
+        <div class="row">
+          <div>
+            <label for="capitalMonthly">Общая сумма за месяц, ₽</label>
+            <input type="number" id="capitalMonthly" min="0" step="1" placeholder="например, 950" inputmode="decimal">
+          </div>
+          <div>
+            <label for="capitalRate">Ставка, ₽/м²</label>
+            <input type="number" id="capitalRate" min="0" step="0.01" placeholder="например, 15.94" inputmode="decimal">
+          </div>
+        </div>
+      </div>
+
+      <div id="houseBlock" class="hidden" style="margin-top: 14px;">
+        <label for="landTax">Земельный налог, ₽/год</label>
+        <input type="number" id="landTax" value="3000" min="0" step="100" inputmode="numeric">
+      </div>
+
+      <button onclick="calculate()">Рассчитать</button>
     </div>
 
-    <div id="houseBlock" class="hidden" style="margin-top: 14px;">
-      <label for="landTax">Земельный налог, ₽/год</label>
-      <input type="number" id="landTax" value="3000" min="0" step="100" inputmode="numeric">
-    </div>
+    <div class="card result" id="result"></div>
 
-    <button onclick="calculate()">Рассчитать</button>
+    <p class="note">
+      Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС.
+      Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом.
+    </p>
   </div>
-
-  <div class="card result" id="result"></div>
-
-  <p class="note">
-    Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС.
-    Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом.
-  </p>
 
   <!-- Окно выбора при конфликте -->
   <div id="modal" class="modal hidden">
@@ -198,7 +218,7 @@
     <div class="help-content">
       <h2 id="helpTitle"></h2>
       <div id="helpBody"></div>
-      <button type="button" class="help-close" id="helpClose">Понятно</button>
+      <button type="button" class="help-close" onclick="closeHelp()">Понятно</button>
     </div>
   </div>
 
@@ -259,31 +279,25 @@
       }
     };
 
-    const helpModal = document.getElementById('helpModal');
-    const helpTitle = document.getElementById('helpTitle');
-    const helpBody = document.getElementById('helpBody');
-    const helpClose = document.getElementById('helpClose');
-
     function openHelp(key) {
       const item = helpData[key];
       if (!item) return;
-      helpTitle.textContent = item.title;
-      helpBody.innerHTML = item.html;
-      helpModal.classList.remove('hidden');
-    }
-    function closeHelp() {
-      helpModal.classList.add('hidden');
+      document.getElementById('helpTitle').textContent = item.title;
+      document.getElementById('helpBody').innerHTML = item.html;
+      document.getElementById('pageWrap').classList.add('page-blurred');
+      document.getElementById('helpModal').classList.remove('hidden');
     }
 
-    document.querySelectorAll('.help-btn').forEach(btn => {
-      btn.addEventListener('click', () => openHelp(btn.dataset.help));
+    function closeHelp() {
+      document.getElementById('helpModal').classList.add('hidden');
+      document.getElementById('pageWrap').classList.remove('page-blurred');
+    }
+
+    document.getElementById('helpModal').addEventListener('click', function (e) {
+      if (e.target === this) closeHelp();
     });
-    helpClose.addEventListener('click', closeHelp);
-    helpModal.addEventListener('click', (e) => {
-      if (e.target === helpModal) closeHelp();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !helpModal.classList.contains('hidden')) closeHelp();
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeHelp();
     });
 
     /* ---------- Логика калькулятора ---------- */
@@ -438,13 +452,4 @@
         details = `
           <p>Облагаемая площадь: ${taxableArea.toFixed(0)} м² (вычет ${deduction} м²)</p>
           <p>Облагаемая стоимость: ${taxableValue.toFixed(0)} ₽</p>
-          <p>Налог на имущество (расчётный): ${rawTax.toFixed(0)} ₽/год${benefitPercent > 0 ? ` (после льготы ${benefitPercent}%: ${afterBenefit.toFixed(0)} ₽)` : ''}</p>
-          ${capApplied ? `<p><em>Применён лимит роста +10% от прошлого года</em></p>` : ''}
-          <p>Налог на имущество к уплате: <strong>${finalTax.toFixed(0)} ₽/год</strong></p>
-          <p>Земельный налог: <strong>${landTax.toFixed(0)} ₽/год</strong></p>
-        `;
-      }
-
-      const monthlyTotal = monthly + finalTax / 12;
-
-      document.getElementById('result').in
+          <p>Налог на имущество (расчётный): ${rawTax.toFixed(0)} ₽/год${benefitPercent > 0 ? ` (после льготы ${benefitPercent}%: ${afterBenefit.toF
