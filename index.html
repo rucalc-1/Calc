@@ -5,16 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Калькулятор расходов на жильё в России</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #f7f7f7; }
-    h1 { font-size: 1.6rem; }
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 16px; background: #f7f7f7; }
+    h1 { font-size: 1.5rem; }
     .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 16px; }
-    label { display: block; margin: 10px 0 4px; font-weight: 500; }
-    input, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+    label { display: block; margin: 10px 0 4px; font-weight: 500; font-size: .95rem; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
     button { margin-top: 16px; padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
     button:hover { background: #1d4ed8; }
-    .result { margin-top: 20px; font-size: 1.1rem; }
-    .result strong { font-size: 1.3rem; }
+    .result { margin-top: 20px; font-size: 1.05rem; line-height: 1.6; }
+    .result strong { font-size: 1.15rem; }
     .note { font-size: .85rem; color: #666; margin-top: 12px; }
+    .hidden { display: none; }
+
+    /* Модальное окно выбора */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-content {
+      background: #fff; border-radius: 12px; padding: 20px; max-width: 440px; width: 100%;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    }
+    .modal-content p { margin: 0 0 14px; line-height: 1.45; }
+    .modal-buttons { display: flex; flex-direction: column; gap: 10px; }
+    .modal-buttons button { margin: 0; padding: 10px 14px; width: 100%; text-align: center; }
+    .btn-secondary { background: #e5e7eb; color: #111; }
+    .btn-secondary:hover { background: #d1d5db; }
+
+    @media (max-width: 520px) {
+      .row { flex-direction: column; gap: 0; }
+    }
   </style>
 </head>
 <body>
@@ -29,19 +51,41 @@
     </select>
 
     <label for="area">Площадь, м²</label>
-    <input type="number" id="area" value="60" min="1">
+    <input type="number" id="area" value="60" min="1" inputmode="numeric">
 
     <label for="cadastral">Кадастровая стоимость, ₽</label>
-    <input type="number" id="cadastral" value="5000000" min="0" step="10000">
+    <input type="number" id="cadastral" value="5000000" min="0" step="10000" inputmode="numeric">
 
-    <label for="maintenance">Содержание жилья, ₽/м² (для квартиры)</label>
-    <input type="number" id="maintenance" value="31.5" min="0" step="0.1">
+    <div id="flatBlock">
+      <label>Содержание жилья</label>
+      <div class="row">
+        <div>
+          <label for="maintenanceMonthly">Общая сумма за месяц, ₽</label>
+          <input type="number" id="maintenanceMonthly" min="0" step="1" placeholder="например, 2500" inputmode="decimal">
+        </div>
+        <div>
+          <label for="maintenanceRate">Ставка, ₽/м²</label>
+          <input type="number" id="maintenanceRate" min="0" step="0.01" placeholder="например, 31.5" inputmode="decimal">
+        </div>
+      </div>
 
-    <label for="capital">Капремонт, ₽/м² (для квартиры)</label>
-    <input type="number" id="capital" value="15.94" min="0" step="0.1">
+      <label>Капремонт</label>
+      <div class="row">
+        <div>
+          <label for="capitalMonthly">Общая сумма за месяц, ₽</label>
+          <input type="number" id="capitalMonthly" min="0" step="1" placeholder="например, 950" inputmode="decimal">
+        </div>
+        <div>
+          <label for="capitalRate">Ставка, ₽/м²</label>
+          <input type="number" id="capitalRate" min="0" step="0.01" placeholder="например, 15.94" inputmode="decimal">
+        </div>
+      </div>
+    </div>
 
-    <label for="land">Земельный налог, ₽/год (для дома)</label>
-    <input type="number" id="land" value="3000" min="0" step="100">
+    <div id="houseBlock" class="hidden">
+      <label for="landTax">Земельный налог, ₽/год</label>
+      <input type="number" id="landTax" value="3000" min="0" step="100" inputmode="numeric">
+    </div>
 
     <button onclick="calculate()">Рассчитать</button>
   </div>
@@ -50,42 +94,179 @@
 
   <p class="note">Ставки и тарифы — ориентировочные (средние по РФ на 2026 г.). Для точного расчёта уточняйте местные значения.</p>
 
+  <!-- Модальное окно выбора -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <p id="modalText"></p>
+      <div class="modal-buttons">
+        <button id="btnKeepMonthly"></button>
+        <button id="btnKeepRate" class="btn-secondary"></button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // --- Утилита: число > 0 ---
+    function hasValue(id) {
+      const v = document.getElementById(id).value.trim();
+      return v !== '' && Number(v) > 0;
+    }
+
+    // --- Показ выбора при конфликте двух полей ---
+    function showChoiceModal(label, monthlyVal, rateVal, onKeepMonthly, onKeepRate) {
+      document.getElementById('modalText').textContent =
+        `Для «${label}» заполнены оба поля. Оставьте только один параметр — второе поле будет очищено.`;
+
+      const btnM = document.getElementById('btnKeepMonthly');
+      const btnR = document.getElementById('btnKeepRate');
+
+      btnM.textContent = `Оставить сумму за месяц: ${monthlyVal} ₽`;
+      btnR.textContent = `Оставить ставку: ${rateVal} ₽/м²`;
+
+      btnM.onclick = () => {
+        document.getElementById('modal').classList.add('hidden');
+        onKeepMonthly();
+      };
+      btnR.onclick = () => {
+        document.getElementById('modal').classList.add('hidden');
+        onKeepRate();
+      };
+
+      document.getElementById('modal').classList.remove('hidden');
+    }
+
+    // --- Проверка пары и разрешение конфликта ---
+    function resolvePair(monthlyId, rateId, label, next) {
+      if (hasValue(monthlyId) && hasValue(rateId)) {
+        const mVal = document.getElementById(monthlyId).value.trim();
+        const rVal = document.getElementById(rateId).value.trim();
+
+        showChoiceModal(
+          label, mVal, rVal,
+          () => {
+            // Оставляем сумму, очищаем ставку
+            document.getElementById(rateId).value = '';
+            if (next) next();
+          },
+          () => {
+            // Оставляем ставку, очищаем сумму
+            document.getElementById(monthlyId).value = '';
+            if (next) next();
+          }
+        );
+        return false; // конфликт был
+      }
+      return true; // конфликта нет
+    }
+
+    // --- Слушатели изменения полей ---
+    function attachPairListeners(monthlyId, rateId, label) {
+      const m = document.getElementById(monthlyId);
+      const r = document.getElementById(rateId);
+
+      const handler = () => {
+        resolvePair(monthlyId, rateId, label, null);
+      };
+
+      m.addEventListener('change', handler);
+      r.addEventListener('change', handler);
+    }
+
+    attachPairListeners('maintenanceMonthly', 'maintenanceRate', 'Содержание жилья');
+    attachPairListeners('capitalMonthly', 'capitalRate', 'Капремонт');
+
+    // --- Переключение блоков по типу жилья ---
+    function toggleBlocks() {
+      const type = document.getElementById('type').value;
+      document.getElementById('flatBlock').classList.toggle('hidden', type !== 'flat');
+      document.getElementById('houseBlock').classList.toggle('hidden', type !== 'house');
+    }
+    document.getElementById('type').addEventListener('change', toggleBlocks);
+    toggleBlocks();
+
+    // --- Расчёт с последовательной проверкой конфликтов ---
     function calculate() {
       const type = document.getElementById('type').value;
-      const area = +document.getElementById('area').value;
-      const cadastral = +document.getElementById('cadastral').value;
-      const maintenanceRate = +document.getElementById('maintenance').value;
-      const capitalRate = +document.getElementById('capital').value;
-      const landTax = +document.getElementById('land').value;
 
-      // Налог на имущество: базовая ставка 0,1%, вычет
-      const deduction = type === 'flat' ? 20 : 50;
-      const taxableArea = Math.max(0, area - deduction);
-      const taxableValue = cadastral * (taxableArea / area);
-      const propertyTax = taxableValue * 0.001; // 0,1%
+      if (type !== 'flat') {
+        doCalculate();
+        return;
+      }
+
+      // Проверяем «Содержание», затем «Капремонт»
+      const okMaintenance = resolvePair('maintenanceMonthly', 'maintenanceRate', 'Содержание жилья', () => {
+        const okCapital = resolvePair('capitalMonthly', 'capitalRate', 'Капремонт', () => {
+          doCalculate();
+        });
+        // если конфликта по капремонту нет, resolvePair сам не вызовет next,
+        // поэтому проверим вручную:
+        if (okCapital) {
+          doCalculate();
+        }
+      });
+
+      // Если по содержанию конфликта нет, проверяем капремонт
+      if (okMaintenance) {
+        const okCapital = resolvePair('capitalMonthly', 'capitalRate', 'Капремонт', () => {
+          doCalculate();
+        });
+        if (okCapital) {
+          doCalculate();
+        }
+      }
+    }
+
+    // --- Непосредственно расчёт ---
+    function doCalculate() {
+      const type = document.getElementById('type').value;
+      const area = +document.getElementById('area').value || 0;
+      const cadastral = +document.getElementById('cadastral').value || 0;
+      const landTax = +document.getElementById('landTax').value || 0;
+
+      // Налог на имущество (0,1% с вычетом)
+      let propertyTax = 0;
+      if (area > 0 && cadastral > 0) {
+        const deduction = type === 'flat' ? 20 : 50;
+        const taxableArea = Math.max(0, area - deduction);
+        const taxableValue = cadastral * (taxableArea / area);
+        propertyTax = taxableValue * 0.001;
+      }
 
       let monthly = 0;
       let yearly = propertyTax;
+      let details = '';
 
       if (type === 'flat') {
-        const maintenance = area * maintenanceRate;
-        const capital = area * capitalRate;
+        const mMonthly = +document.getElementById('maintenanceMonthly').value || 0;
+        const mRate = +document.getElementById('maintenanceRate').value || 0;
+        const maintenance = mMonthly > 0 ? mMonthly : (mRate > 0 && area > 0 ? mRate * area : 0);
+
+        const cMonthly = +document.getElementById('capitalMonthly').value || 0;
+        const cRate = +document.getElementById('capitalRate').value || 0;
+        const capital = cMonthly > 0 ? cMonthly : (cRate > 0 && area > 0 ? cRate * area : 0);
+
         monthly = maintenance + capital;
         yearly += monthly * 12;
+
+        details = `
+          <p>Налог на имущество: <strong>${propertyTax.toFixed(0)} ₽/год</strong></p>
+          <p>Содержание жилья: <strong>${maintenance.toFixed(0)} ₽/мес</strong></p>
+          <p>Капремонт: <strong>${capital.toFixed(0)} ₽/мес</strong></p>
+        `;
       } else {
         yearly += landTax;
-        // Для дома нет ежемесячной таксы содержания, только налоги
+        details = `
+          <p>Налог на имущество: <strong>${propertyTax.toFixed(0)} ₽/год</strong></p>
+          <p>Земельный налог: <strong>${landTax.toFixed(0)} ₽/год</strong></p>
+        `;
       }
 
       const monthlyTotal = monthly + propertyTax / 12;
-      const yearlyTotal = yearly;
 
       document.getElementById('result').innerHTML = `
-        <p>Налог на имущество: <strong>${propertyTax.toFixed(0)} ₽/год</strong></p>
-        ${type === 'flat' ? `<p>Содержание + капремонт: <strong>${monthly.toFixed(0)} ₽/мес</strong></p>` : `<p>Земельный налог: <strong>${landTax.toFixed(0)} ₽/год</strong></p>`}
+        ${details}
         <p>Итого в месяц: <strong>${monthlyTotal.toFixed(0)} ₽</strong></p>
-        <p>Итого в год: <strong>${yearlyTotal.toFixed(0)} ₽</strong></p>
+        <p>Итого в год: <strong>${yearly.toFixed(0)} ₽</strong></p>
       `;
     }
   </script>
