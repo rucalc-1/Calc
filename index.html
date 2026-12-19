@@ -19,20 +19,22 @@ body{font-family:system-ui,sans-serif;max-width:780px;margin:18px auto;padding:0
 .news-btn.alt:hover,.news-btn.alt:active{background:#fef3c7;color:#92400e;border-color:#fcd34d}
 .news-btn .short{display:none}
 
-/* Верхний и нижний рисунки */
-.art-banner{
+/* Ненавязчивый архитектурный рисунок */
+.hero-art{
   width:100%;
-  margin:10px 0 12px;
-  border-radius:12px;
-  overflow:hidden;
-  border:1px solid #dbeafe;
-  background:#f8fbff;
-  box-shadow:0 2px 8px rgba(15,23,42,.05);
+  max-width:720px;
+  margin:2px auto 8px;
+  padding:0;
+  background:transparent;
+  border:none;
+  box-shadow:none;
   position:relative;
   z-index:1;
+  opacity:.58;
+  -webkit-mask-image:radial-gradient(ellipse 78% 78% at 50% 50%, #000 55%, transparent 100%);
+  mask-image:radial-gradient(ellipse 78% 78% at 50% 50%, #000 55%, transparent 100%);
 }
-.art-banner svg{display:block;width:100%;height:auto}
-.art-bottom{margin:14px 0 10px}
+.hero-art svg{display:block;width:100%;height:auto}
 
 .card,.result{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.07);margin-bottom:12px;position:relative;z-index:1}
 label{display:block;margin:8px 0 4px;padding-left:6px;font-weight:500;font-size:.92rem}
@@ -42,7 +44,6 @@ button{margin-top:10px;padding:9px 16px;background:#2563eb;color:#fff;border:non
 button:hover{background:#1d4ed8}
 .gray{background:#e5e7eb;color:#111}.gray:hover{background:#d1d5db}
 
-/* Нижние кнопки: равномерно по ширине, на малом экране в 2 ряда */
 .actions{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -108,7 +109,7 @@ button:hover{background:#1d4ed8}
 @media print{
   body{background:#fff;margin:0;max-width:none}
   .card,.result{box-shadow:none;border:1px solid #ddd}
-  .actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.art-banner{display:none!important}
+  .actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.hero-art{display:none!important}
 }
 </style>
 
@@ -248,7 +249,6 @@ window.calculate=calculate;window.saveData=saveData;window.clearSaved=clearSaved
 <div id="jsDiag"></div>
 
 <div id="pageWrap">
-  <!-- Шапка: заголовок и подзаголовок слева, кнопки справа одна под другой -->
   <div class="header-row">
     <div class="header-text">
       <h1>Калькулятор расходов на жильё</h1>
@@ -260,59 +260,151 @@ window.calculate=calculate;window.saveData=saveData;window.clearSaved=clearSaved
     </div>
   </div>
 
-  <!-- Верхняя часть чертежа (всегда сверху под названием) -->
-  <div class="art-banner art-top" aria-hidden="true">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 108" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <pattern id="gridTop" width="28" height="28" patternUnits="userSpaceOnUse">
-          <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#bfdbfe" stroke-width="1"/>
-        </pattern>
-      </defs>
-      <rect width="760" height="108" fill="#f8fbff"/>
-      <rect width="760" height="108" fill="url(#gridTop)" opacity=".55"/>
-      <!-- План помещения -->
-      <g stroke="#64748b" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="34" y="22" width="240" height="64"/>
-        <line x1="114" y1="22" x2="114" y2="86"/>
-        <line x1="194" y1="22" x2="194" y2="86"/>
-        <path d="M 114 58 A 16 16 0 0 1 130 74"/>
-        <line x1="114" y1="58" x2="114" y2="74"/>
-        <line x1="58" y1="22" x2="82" y2="22" stroke-width="5"/>
-        <line x1="220" y1="22" x2="244" y2="22" stroke-width="5"/>
-      </g>
-      <g fill="#64748b" font-family="monospace" font-size="10">
-        <text x="48" y="44">КУХНЯ</text>
-        <text x="126" y="44">ЗАЛ</text>
-        <text x="204" y="44">СПАЛЬНЯ</text>
-        <text x="98" y="103">8.40 м</text>
-      </g>
-      <g stroke="#94a3b8" stroke-width="1.2">
-        <line x1="34" y1="96" x2="274" y2="96"/>
-        <line x1="34" y1="92" x2="34" y2="100"/>
-        <line x1="274" y1="92" x2="274" y2="100"/>
-      </g>
-      <!-- Линейка справа -->
-      <g transform="translate(330 32) rotate(-5)">
-        <rect x="0" y="0" width="380" height="40" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
-        <g stroke="#b45309" stroke-width="1.3">
-          <line x1="18" y1="0" x2="18" y2="13"/><line x1="36" y1="0" x2="36" y2="9"/>
-          <line x1="54" y1="0" x2="54" y2="13"/><line x1="72" y1="0" x2="72" y2="9"/>
-          <line x1="90" y1="0" x2="90" y2="16"/><line x1="108" y1="0" x2="108" y2="9"/>
-          <line x1="126" y1="0" x2="126" y2="13"/><line x1="144" y1="0" x2="144" y2="9"/>
-          <line x1="162" y1="0" x2="162" y2="13"/><line x1="180" y1="0" x2="180" y2="16"/>
-          <line x1="198" y1="0" x2="198" y2="9"/><line x1="216" y1="0" x2="216" y2="13"/>
-          <line x1="234" y1="0" x2="234" y2="9"/><line x1="252" y1="0" x2="252" y2="13"/>
-          <line x1="270" y1="0" x2="270" y2="16"/><line x1="288" y1="0" x2="288" y2="9"/>
-          <line x1="306" y1="0" x2="306" y2="13"/><line x1="324" y1="0" x2="324" y2="9"/>
-          <line x1="342" y1="0" x2="342" y2="13"/><line x1="360" y1="0" x2="360" y2="16"/>
+  <!-- Архитектурный скетч: дом + план этажа + размерные линии -->
+  <div class="hero-art" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" preserveAspectRatio="xMidYMid meet">
+      <g fill="none" stroke="#94a3b8" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+        <!-- План этажа (основание) -->
+        <polygon points="400,190 625,320 468,410 242,280" fill="rgba(255,255,255,0.55)" stroke="#64748b" stroke-width="1.4"/>
+        <!-- Внутренние перегородки -->
+        <path d="M 518 258 L 355 353" stroke="#94a3b8"/>
+        <path d="M 342 242 L 472 318" stroke="#94a3b8"/>
+        <path d="M 446 272 L 508 308" stroke="#94a3b8"/>
+        <path d="M 520 291 L 581 326" stroke="#94a3b8"/>
+        <!-- Двери на плане -->
+        <path d="M 450 277 A 14 14 0 0 1 464 292" stroke-width="0.9"/>
+        <path d="M 516 254 A 14 14 0 0 0 530 268" stroke-width="0.9"/>
+
+        <!-- Размерные линии слева -->
+        <g stroke="#94a3b8" stroke-width="0.8">
+          <line x1="242" y1="280" x2="168" y2="324"/>
+          <line x1="468" y1="410" x2="350" y2="480" stroke="none"/>
+          <line x1="225" y1="306" x2="140" y2="356"/>
+          <line x1="225" y1="306" x2="195" y2="270"/>
+          <line x1="140" y1="356" x2="102" y2="310"/>
+          <line x1="300" y1="385" x2="218" y2="432"/>
+          <line x1="300" y1="385" x2="272" y2="342"/>
+          <line x1="218" y1="432" x2="176" y2="380"/>
+          <line x1="390" y1="432" x2="308" y2="478"/>
+          <line x1="390" y1="432" x2="362" y2="390"/>
+          <line x1="308" y1="478" x2="266" y2="424"/>
         </g>
-        <text x="14" y="30" fill="#92400e" font-family="monospace" font-size="10">1  2  3  4  5  6  7  8  9  10  11  12  13  14  15  16  17  18  19  20 см</text>
+        <!-- Размерные линии справа -->
+        <g stroke="#94a3b8" stroke-width="0.8">
+          <line x1="625" y1="320" x2="708" y2="272"/>
+          <line x1="625" y1="320" x2="652" y2="358"/>
+          <line x1="708" y1="272" x2="744" y2="312"/>
+          <line x1="540" y1="369" x2="624" y2="321"/>
+          <line x1="540" y1="369" x2="567" y2="408"/>
+          <line x1="624" y1="321" x2="662" y2="362"/>
+        </g>
+
+        <!-- Дом: стены -->
+        <!-- Левая передняя стена (y=5.2) -->
+        <polygon points="312,270 479,366 479,282 312,186" fill="rgba(255,255,255,0.75)" stroke="#64748b"/>
+        <!-- Правая торцевая стена (x=8.7) -->
+        <polygon points="573,311 479,366 479,282 573,228" fill="rgba(248,250,252,0.85)" stroke="#64748b"/>
+        <!-- Задняя/боковая (для полноты контура) -->
+        <line x1="312" y1="186" x2="407" y2="132" stroke="#cbd5e1" stroke-width="0.9"/>
+        <line x1="573" y1="228" x2="407" y2="132" stroke="#cbd5e1" stroke-width="0.9"/>
+
+        <!-- Крыша: скаты -->
+        <!-- Передний/левый скат -->
+        <polygon points="359,102 526,198 479,282 312,186" fill="rgba(241,245,249,0.8)" stroke="#64748b"/>
+        <!-- Задний/правый скат -->
+        <polygon points="359,102 526,198 573,228 407,132" fill="rgba(255,255,255,0.65)" stroke="#94a3b8"/>
+        <!-- Свес крыши и торцевой фронтон -->
+        <polygon points="580,232 473,288 526,194" fill="rgba(255,255,255,0.75)" stroke="#64748b" stroke-width="1.3"/>
+        <!-- Конёк и линии крыши -->
+        <line x1="359" y1="102" x2="526" y2="198" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="359" y1="102" x2="305" y2="135" stroke="#64748b" stroke-width="1.2"/>
+        <line x1="305" y1="135" x2="473" y2="288" stroke="#94a3b8" stroke-width="1.1"/>
+        <!-- Штриховка ската -->
+        <g stroke="#cbd5e1" stroke-width="0.7">
+          <line x1="380" y1="125" x2="338" y2="166"/>
+          <line x1="405" y1="140" x2="360" y2="185"/>
+          <line x1="430" y1="155" x2="383" y2="203"/>
+          <line x1="455" y1="170" x2="406" y2="221"/>
+          <line x1="480" y1="185" x2="429" y2="239"/>
+          <line x1="505" y1="200" x2="452" y2="257"/>
+        </g>
+        
+        <!-- Трубы на крыше -->
+        <path d="M 382,116 L 382,92 L 404,94 L 404,118" fill="#f8fafc"/>
+        <path d="M 376,90 L 410,92 L 404,96 L 380,94 Z" fill="#e2e8f0"/>
+        <path d="M 432,133 L 432,108 L 454,110 L 454,145" fill="#f8fafc"/>
+        <path d="M 426,106 L 460,108 L 454,112 L 430,110 Z" fill="#e2e8f0"/>
+
+        <!-- Слуховое окно на скате -->
+        <polygon points="400,162 422,175 412,196 390,183" fill="#fff" stroke="#64748b"/>
+        <polygon points="392,166 418,180 412,190 388,176" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+
+        <!-- Окна на левой стене -->
+        <polygon points="338,226 376,248 376,286 338,264" fill="#f8fafc" stroke="#64748b"/>
+        <line x1="357" y1="237" x2="357" y2="275" stroke="#94a3b8" stroke-width="0.8"/>
+        <line x1="338" y1="245" x2="376" y2="267" stroke="#94a3b8" stroke-width="0.8"/>
+
+        <polygon points="402,264 442,287 442,324 402,301" fill="#f8fafc" stroke="#64748b"/>
+        <line x1="422" y1="275" x2="422" y2="312" stroke="#94a3b8" stroke-width="0.8"/>
+        <line x1="402" y1="283" x2="442" y2="306" stroke="#94a3b8" stroke-width="0.8"/>
+
+        <!-- Окна и дверь на правом торце (фронтоне) -->
+        <!-- Верхние окна -->
+        <polygon points="510,250 526,241 526,268 510,277" fill="#f8fafc" stroke="#64748b"/>
+        <line x1="518" y1="245" x2="518" y2="272" stroke="#94a3b8" stroke-width="0.8"/>
+
+        <polygon points="534,236 550,227 550,254 534,263" fill="#f8fafc" stroke="#64748b"/>
+        <line x1="542" y1="231" x2="542" y2="258" stroke="#94a3b8" stroke-width="0.8"/>
+
+        <!-- Окно и входная дверь внизу -->
+        <polygon points="510,298 528,288 528,316 510,326" fill="#f8fafc" stroke="#64748b"/>
+        <line x1="519" y1="293" x2="519" y2="321" stroke="#94a3b8" stroke-width="0.8"/>
+
+        <polygon points="536,283 552,274 552,304 536,313" fill="#e2e8f0" stroke="#64748b"/>
+        <line x1="544" y1="278" x2="544" y2="308" stroke="#64748b" stroke-width="0.8"/>
+
+        <!-- Козырек над входом -->
+        <polygon points="532,278 562,261 572,267 542,284" fill="#f1f5f9" stroke="#64748b"/>
+
+        <!-- Крыльцо и терраса слева -->
+        <g stroke="#64748b" stroke-width="1">
+          <polygon points="266,276 312,270 312,302 266,308" fill="#f8fafc"/>
+          <polygon points="250,286 296,280 296,292 250,298" fill="#f1f5f9"/>
+          <line x1="276" y1="275" x2="276" y2="244"/>
+          <line x1="298" y1="272" x2="298" y2="241"/>
+          <path d="M 262,252 Q 276,238 290,250" fill="none"/>
+          <path d="M 284,249 Q 298,235 310,246" fill="none"/>
+        </g>
+
+        <!-- Подписи на плане (изометрически) -->
+        <g fill="#64748b" stroke="none" font-family="system-ui,sans-serif" font-size="9.5" letter-spacing="0.4">
+          <text x="0" y="0" transform="matrix(0.866,0.5,0,1,356,306)">LIVINGROOM</text>
+          <text x="0" y="12" transform="matrix(0.866,0.5,0,1,362,308)" font-size="8.5">24.6 м²</text>
+
+          <text x="0" y="0" transform="matrix(0.866,0.5,0,1,452,342)">KITCHEN</text>
+          <text x="0" y="11" transform="matrix(0.866,0.5,0,1,458,344)" font-size="8">8.4 м²</text>
+
+          <text x="0" y="0" transform="matrix(0.866,0.5,0,1,282,242)">BEDROOM</text>
+          <text x="0" y="11" transform="matrix(0.866,0.5,0,1,288,244)" font-size="8">12.2 м²</text>
+
+          <text x="0" y="0" transform="matrix(0.866,0.5,0,1,498,286)">WC</text>
+          <text x="0" y="11" transform="matrix(0.866,0.5,0,1,502,288)" font-size="8">2.4 м²</text>
+        </g>
+
+        <!-- Размерные числа -->
+        <g fill="#64748b" stroke="none" font-family="monospace" font-size="9.5">
+          <text x="94" y="336" transform="rotate(-30 94 336)">4200</text>
+          <text x="162" y="404" transform="rotate(-30 162 404)">3800</text>
+          <text x="242" y="470" transform="rotate(-30 242 470)">6400</text>
+          <text x="636" y="342" transform="rotate(30 636 342)">2800</text>
+          <text x="654" y="294" transform="rotate(30 654 294)">5400</text>
+          <text x="602" y="392" transform="rotate(30 602 392)">3600</text>
+        </g>
       </g>
     </svg>
   </div>
 
   <div class="card">
-    <!-- Тип жилья и площадь в две половины для симметрии -->
     <div class="row">
       <div>
         <div class="label-row"><label for="type">Тип жилья</label></div>
@@ -372,45 +464,10 @@ window.calculate=calculate;window.saveData=saveData;window.clearSaved=clearSaved
       <span id="saveStatus" class="status"></span>
     </div>
   </div>
+
   <div class="card result" id="result"></div>
 
   <p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
-
-  <!-- Нижняя часть чертежа (всегда внизу) -->
-  <div class="art-banner art-bottom" aria-hidden="true">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 96" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <pattern id="gridBot" width="28" height="28" patternUnits="userSpaceOnUse">
-          <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#bfdbfe" stroke-width="1"/>
-        </pattern>
-      </defs>
-      <rect width="760" height="96" fill="#f8fbff"/>
-      <rect width="760" height="96" fill="url(#gridBot)" opacity=".55"/>
-      <!-- Размерные линии слева -->
-      <g stroke="#94a3b8" stroke-width="1.4">
-        <line x1="40" y1="30" x2="40" y2="68"/>
-        <line x1="34" y1="30" x2="46" y2="30"/>
-        <line x1="34" y1="68" x2="46" y2="68"/>
-        <line x1="40" y1="49" x2="250" y2="49" stroke-dasharray="5 4"/>
-      </g>
-      <text x="54" y="45" fill="#64748b" font-family="monospace" font-size="12">5.20 м</text>
-      <text x="54" y="64" fill="#2563eb" font-family="monospace" font-size="12">S = 69.3 м²</text>
-      <!-- Карандаш -->
-      <g transform="translate(300 38) rotate(-14)">
-        <rect x="0" y="0" width="260" height="26" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
-        <rect x="0" y="0" width="36" height="26" fill="#f87171" stroke="#991b1b" stroke-width="1.6"/>
-        <rect x="36" y="0" width="10" height="26" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3"/>
-        <polygon points="260,0 298,13 260,26" fill="#fcd34d" stroke="#b45309" stroke-width="1.8"/>
-        <polygon points="286,9 298,13 286,17" fill="#334155"/>
-      </g>
-      <!-- Небольшой фрагмент плана справа -->
-      <g stroke="#64748b" fill="none" stroke-width="2" transform="translate(610 18)">
-        <rect x="0" y="0" width="110" height="58"/>
-        <line x1="52" y1="0" x2="52" y2="58"/>
-        <path d="M 52 34 A 12 12 0 0 1 64 46"/>
-      </g>
-    </svg>
-  </div>
 </div>
 
 <div id="helpModal" class="help-modal hidden">
