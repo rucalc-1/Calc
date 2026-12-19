@@ -13,66 +13,88 @@
 
 <div id="pageWrap">
   <header class="corp-header">
+    <!-- Фоновые шестиугольники разного размера -->
+    <svg class="corp-hex-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="#93c5fd" opacity=".42">
+        <polygon points="418,26 438,37 438,60 418,71 398,60 398,37"/>
+        <polygon points="452,98 466,106 466,123 452,131 438,123 438,106" fill="#bfdbfe"/>
+        <polygon points="548,58 566,68 566,89 548,99 530,89 530,68" fill="#60a5fa" opacity=".55"/>
+      </g>
+      <g fill="#bfdbfe" opacity=".5">
+        <polygon points="478,138 489,144 489,158 478,164 467,158 467,144"/>
+        <polygon points="505,176 513,181 513,191 505,196 497,191 497,181"/>
+        <polygon points="340,142 354,150 354,167 340,175 326,167 326,150" opacity=".65"/>
+      </g>
+    </svg>
+
     <div class="corp-main">
-      <h1 class="corp-brand">ДомСчёт</h1>
-      <div class="corp-underline"></div>
-      <p class="corp-subtitle">Калькулятор расходов на жильё, налоги, содержание и изменения ЖКХ 2027</p>
-      <div class="corp-btns">
-        <button type="button" id="btnNews" class="news-btn"><span class="full">Нововведения ЖКХ 2027</span><span class="short">ЖКХ 2027</span></button>
-        <button type="button" id="btnCost" class="news-btn alt"><span class="full">Удорожание жилья и земли 2027</span><span class="short">Удорожание 2027</span></button>
+      <h1 class="corp-brand"><span class="b-dark">ДОМ</span><span class="b-light">СЧЁТ</span></h1>
+      <p class="corp-subtitle">Расходы на жильё, налоги, содержание и изменения ЖКХ 2027</p>
+
+      <div class="hex-btns">
+        <button type="button" id="btnHexSearch" class="hex-btn">
+          <svg class="hex-ico" viewBox="0 0 60 66" aria-hidden="true">
+            <defs><linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+            <polygon points="30,2 55,16 55,50 30,64 5,50 5,16" fill="url(#hg1)"/>
+            <circle cx="27" cy="28" r="8" fill="none" stroke="#fff" stroke-width="3"/>
+            <line x1="33" y1="34" x2="41" y2="42" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+          <span class="hex-label"><strong>Поиск</strong><span>по сайту</span></span>
+        </button>
+
+        <button type="button" id="btnHexNews" class="hex-btn">
+          <svg class="hex-ico" viewBox="0 0 60 66" aria-hidden="true">
+            <defs><linearGradient id="hg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+            <polygon points="30,2 55,16 55,50 30,64 5,50 5,16" fill="url(#hg2)"/>
+            <rect x="21" y="19" width="18" height="24" rx="2.5" fill="none" stroke="#fff" stroke-width="2.6"/>
+            <line x1="25" y1="26" x2="35" y2="26" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="25" y1="31" x2="35" y2="31" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="25" y1="36" x2="31" y2="36" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span class="hex-label"><strong>Нововведения</strong><span>ЖКХ 2027</span></span>
+        </button>
+
+        <button type="button" id="btnHexCost" class="hex-btn">
+          <svg class="hex-ico" viewBox="0 0 60 66" aria-hidden="true">
+            <defs><linearGradient id="hg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+            <polygon points="30,2 55,16 55,50 30,64 5,50 5,16" fill="url(#hg3)"/>
+            <path d="M19 40 L27 31 L33 36 L41 25" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M34 24 H42 V32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="hex-label"><strong>Удорожание</strong><span>жилья и земли</span></span>
+        </button>
       </div>
     </div>
+
     <div class="corp-art" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice">
+      <!-- Резервный силуэт здания, пока нет фото -->
+      <svg class="corp-fallback" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#dbeafe"/>
-            <stop offset="100%" stop-color="#93c5fd"/>
-          </linearGradient>
-          <linearGradient id="bld1" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1e40af"/>
-            <stop offset="100%" stop-color="#0f172a"/>
-          </linearGradient>
-          <linearGradient id="bld2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3b82f6"/>
-            <stop offset="100%" stop-color="#1e3a8a"/>
-          </linearGradient>
+          <linearGradient id="skyF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#93c5fd"/></linearGradient>
+          <linearGradient id="bF1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e40af"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+          <linearGradient id="bF2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
         </defs>
-        <!-- Небо -->
-        <rect width="320" height="190" fill="url(#sky)"/>
-        <!-- Гексагоны -->
-        <g fill="#ffffff" fill-opacity=".45">
-          <polygon points="42,22 58,31 58,49 42,58 26,49 26,31"/>
-          <polygon points="76,54 86,60 86,72 76,78 66,72 66,60"/>
+        <rect width="400" height="220" fill="url(#skyF)"/>
+        <polygon points="170,220 170,56 232,28 232,220" fill="url(#bF1)"/>
+        <polygon points="232,220 232,48 296,72 296,220" fill="url(#bF2)"/>
+        <polygon points="296,220 296,86 400,118 400,220" fill="#1e40af"/>
+        <g stroke="#93c5fd" stroke-opacity=".5" stroke-width="1">
+          <line x1="184" y1="62" x2="220" y2="46"/><line x1="184" y1="82" x2="220" y2="66"/>
+          <line x1="184" y1="102" x2="220" y2="86"/><line x1="184" y1="122" x2="220" y2="106"/>
+          <line x1="184" y1="142" x2="220" y2="126"/><line x1="184" y1="162" x2="220" y2="146"/>
+          <line x1="246" y1="62" x2="282" y2="76"/><line x1="246" y1="82" x2="282" y2="96"/>
+          <line x1="246" y1="102" x2="282" y2="116"/><line x1="246" y1="122" x2="282" y2="136"/>
+          <line x1="246" y1="142" x2="282" y2="156"/><line x1="246" y1="162" x2="282" y2="176"/>
         </g>
-        <!-- Здания -->
-        <polygon points="156,190 156,52 214,26 214,190" fill="url(#bld1)"/>
-        <polygon points="214,190 214,44 274,66 274,190" fill="url(#bld2)"/>
-        <polygon points="274,190 274,78 320,98 320,190" fill="#1e40af"/>
-        <!-- Оконная сетка -->
-        <g stroke="#93c5fd" stroke-opacity=".55" stroke-width="1">
-          <line x1="166" y1="62" x2="204" y2="46"/>
-          <line x1="166" y1="82" x2="204" y2="66"/>
-          <line x1="166" y1="102" x2="204" y2="86"/>
-          <line x1="166" y1="122" x2="204" y2="106"/>
-          <line x1="166" y1="142" x2="204" y2="126"/>
-          <line x1="166" y1="162" x2="204" y2="146"/>
-          <line x1="176" y1="48" x2="176" y2="190"/>
-          <line x1="194" y1="40" x2="194" y2="190"/>
-          <line x1="226" y1="56" x2="264" y2="70"/>
-          <line x1="226" y1="76" x2="264" y2="90"/>
-          <line x1="226" y1="96" x2="264" y2="110"/>
-          <line x1="226" y1="116" x2="264" y2="130"/>
-          <line x1="226" y1="136" x2="264" y2="150"/>
-          <line x1="226" y1="156" x2="264" y2="170"/>
-          <line x1="238" y1="50" x2="238" y2="190"/>
-          <line x1="254" y1="60" x2="254" y2="190"/>
-        </g>
-        <!-- Синий скошенный разделитель слева -->
-        <polygon points="0,0 132,0 86,190 0,190" fill="#0b5ed7" fill-opacity=".92"/>
-        <polygon points="122,0 148,0 102,190 76,190" fill="#60a5fa" fill-opacity=".88"/>
       </svg>
+      <div class="corp-photo"></div>
     </div>
+
+    <!-- Синяя изогнутая лента по линии отделения фото -->
+    <svg class="corp-curve" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M162,0 C92,55 87,155 192,220" fill="none" stroke="#60a5fa" stroke-width="11" opacity=".85"/>
+      <path d="M145,0 C75,55 70,155 175,220" fill="none" stroke="#1d6fe8" stroke-width="8"/>
+    </svg>
   </header>
 
   <div class="menu-grid">
@@ -115,6 +137,17 @@
     <div class="help-head"><h2 id="helpTitle"></h2><button type="button" id="btnZoom" class="zoom-btn">Увеличить текст</button></div>
     <div id="helpBody" class="help-scroll"></div>
     <button type="button" id="helpClose" class="help-close">Понятно</button>
+  </div>
+</div>
+
+<div id="searchModal" class="search-modal hidden">
+  <div class="search-box">
+    <div class="search-head">
+      <h2>Поиск по сайту</h2>
+      <button type="button" id="searchCloseBtn" class="search-close">Закрыть</button>
+    </div>
+    <input type="text" id="searchInput" class="search-input" placeholder="Например: налог, капремонт, тарифы, ЕГРН..." autocomplete="off">
+    <div id="searchResults" class="search-results"></div>
   </div>
 </div>
 
