@@ -77,8 +77,11 @@ document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('.help-btn').forEach(function(b){
     b.addEventListener('click',function(){openHelp(b.getAttribute('data-help'));});
   });
-  document.querySelectorAll('[data-open-help]').forEach(function(b){
-    b.addEventListener('click',function(){openHelp(b.getAttribute('data-open-help'));});
+  document.querySelectorAll('[data-open-help]').forEach(function(el){
+    el.addEventListener('click',function(){openHelp(el.getAttribute('data-open-help'));});
+    el.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();openHelp(el.getAttribute('data-open-help'));}
+    });
   });
   var bn=document.getElementById('btnNews');if(bn)bn.addEventListener('click',function(){openHelp('news2027');});
   var bc=document.getElementById('btnCost');if(bc)bc.addEventListener('click',function(){openHelp('cost2027');});
