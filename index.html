@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Расходы на жильё — Главная</title>
+<title>ДомСчёт — Расходы на жильё</title>
 <link rel="stylesheet" href="assets/css/common.css">
 <script src="assets/js/common.js" defer></script>
 </head>
@@ -12,16 +12,68 @@
 <div id="jsDiag"></div>
 
 <div id="pageWrap">
-  <div class="header-row">
-    <div class="header-text">
-      <h1>Расходы на жильё</h1>
-      <p class="subtitle">Налоги, содержание, капремонт и изменения 2027 года в одном месте.</p>
+  <header class="corp-header">
+    <div class="corp-main">
+      <h1 class="corp-brand">ДомСчёт</h1>
+      <div class="corp-underline"></div>
+      <p class="corp-subtitle">Калькулятор расходов на жильё, налоги, содержание и изменения ЖКХ 2027</p>
+      <div class="corp-btns">
+        <button type="button" id="btnNews" class="news-btn"><span class="full">Нововведения ЖКХ 2027</span><span class="short">ЖКХ 2027</span></button>
+        <button type="button" id="btnCost" class="news-btn alt"><span class="full">Удорожание жилья и земли 2027</span><span class="short">Удорожание 2027</span></button>
+      </div>
     </div>
-    <div class="header-btns">
-      <button type="button" id="btnNews" class="news-btn"><span class="full">Нововведения ЖКХ 2027</span><span class="short">ЖКХ 2027</span></button>
-      <button type="button" id="btnCost" class="news-btn alt"><span class="full">Удорожание жилья и земли 2027</span><span class="short">Удорожание 2027</span></button>
+    <div class="corp-art" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#dbeafe"/>
+            <stop offset="100%" stop-color="#93c5fd"/>
+          </linearGradient>
+          <linearGradient id="bld1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e40af"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="bld2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#1e3a8a"/>
+          </linearGradient>
+        </defs>
+        <!-- Небо -->
+        <rect width="320" height="190" fill="url(#sky)"/>
+        <!-- Гексагоны -->
+        <g fill="#ffffff" fill-opacity=".45">
+          <polygon points="42,22 58,31 58,49 42,58 26,49 26,31"/>
+          <polygon points="76,54 86,60 86,72 76,78 66,72 66,60"/>
+        </g>
+        <!-- Здания -->
+        <polygon points="156,190 156,52 214,26 214,190" fill="url(#bld1)"/>
+        <polygon points="214,190 214,44 274,66 274,190" fill="url(#bld2)"/>
+        <polygon points="274,190 274,78 320,98 320,190" fill="#1e40af"/>
+        <!-- Оконная сетка -->
+        <g stroke="#93c5fd" stroke-opacity=".55" stroke-width="1">
+          <line x1="166" y1="62" x2="204" y2="46"/>
+          <line x1="166" y1="82" x2="204" y2="66"/>
+          <line x1="166" y1="102" x2="204" y2="86"/>
+          <line x1="166" y1="122" x2="204" y2="106"/>
+          <line x1="166" y1="142" x2="204" y2="126"/>
+          <line x1="166" y1="162" x2="204" y2="146"/>
+          <line x1="176" y1="48" x2="176" y2="190"/>
+          <line x1="194" y1="40" x2="194" y2="190"/>
+          <line x1="226" y1="56" x2="264" y2="70"/>
+          <line x1="226" y1="76" x2="264" y2="90"/>
+          <line x1="226" y1="96" x2="264" y2="110"/>
+          <line x1="226" y1="116" x2="264" y2="130"/>
+          <line x1="226" y1="136" x2="264" y2="150"/>
+          <line x1="226" y1="156" x2="264" y2="170"/>
+          <line x1="238" y1="50" x2="238" y2="190"/>
+          <line x1="254" y1="60" x2="254" y2="190"/>
+        </g>
+        <!-- Синий скошенный разделитель слева -->
+        <polygon points="0,0 132,0 86,190 0,190" fill="#0b5ed7" fill-opacity=".92"/>
+        <polygon points="122,0 148,0 102,190 76,190" fill="#60a5fa" fill-opacity=".88"/>
+      </svg>
     </div>
-  </div>
+  </header>
 
   <div class="menu-grid">
     <a class="menu-card card-calc" href="calculator/">
