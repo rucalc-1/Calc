@@ -425,21 +425,64 @@ a.back-link,
   .corp-art,.corp-curve{width:40%}
   .corp-brand{margin-left:6px}
   .corp-subtitle{margin-left:6px}
-  .hex-ico{width:36px;height:40px}
-  .hex-label strong{font-size:.76rem}
-  .hex-label span{font-size:.62rem}
+
+  /* Кнопки в одну строку */
+  .hex-btns{
+    flex-wrap:nowrap;
+    justify-content:space-between;
+    gap:6px;
+    padding:8px 0 0 0;
+  }
+  .hex-btn{
+    flex:1 1 0;
+    min-width:0;
+    justify-content:center;
+    gap:4px;
+    padding:0;
+  }
+  .hex-label{min-width:0;text-align:center}
+  .hex-label strong{
+    font-size:clamp(.60rem,2.3vw,.76rem);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    line-height:1.1;
+  }
+  .hex-label span{
+    font-size:clamp(.52rem,1.8vw,.62rem);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .hex-ico{
+    width:clamp(22px,5.2vw,36px);
+    height:clamp(25px,5.8vw,40px);
+  }
 }
 @media(max-width:470px){
   .corp-header{min-height:184px;margin-bottom:18px}
   .corp-main{width:66%;min-height:184px;padding:14px 4px 10px 14px}
   .corp-art,.corp-curve{width:37%}
   .corp-subtitle{display:none}
-  .hex-btns{gap:6px 8px;padding-right:4px}
-  .hex-btn{gap:5px}
-  .hex-ico{width:32px;height:36px}
+
+  .hex-btns{gap:4px;padding-right:0}
+  .hex-btn{gap:3px}
+  .hex-ico{
+    width:clamp(18px,5.4vw,32px);
+    height:clamp(21px,6vw,36px);
+  }
   .hex-label span{display:none}
-  .hex-label strong{font-size:.72rem}
+  .hex-label strong{
+    font-size:clamp(.52rem,2.5vw,.72rem);
+  }
+
   .back-link{padding:7px 12px 7px 10px;font-size:.84rem}
+}
+@media(max-width:360px){
+  .hex-btns{gap:2px}
+  .hex-btn{gap:2px}
+  .hex-ico{width:17px;height:20px}
+  .hex-label strong{font-size:.50rem}
 }
 @media print{
   body{background:#fff;margin:0}
