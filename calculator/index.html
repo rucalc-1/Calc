@@ -1,1 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДомСчёт — Калькулятор расходов на жильё</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<link rel="stylesheet" href="../assets/css/calculator.css">
+<script src="../assets/js/common.js" defer></script>
+<script src="../assets/js/calculator.js" defer></script>
+</head>
+<body>
 
+<div id="jsDiag"></div>
+
+<div id="pageWrap">
+  <a class="back-link" href="../index.html">← На главную</a>
+
+  <header class="corp-header">
+    <svg class="corp-hex-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="#93c5fd" opacity=".42">
+        <polygon points="418,26 438,37 438,60 418,71 398,60 398,37"/>
+        <polygon points="452,98 466,106 466,123 452,131 438,123 438,106" fill="#bfdbfe"/>
+        <polygon points="548,58 566,68 566,89 548,99 530,89 530,68" fill="#60a5fa" opacity=".55"/>
+      </g>
+      <g fill="#bfdbfe" opacity=".5">
+        <polygon points="478,138 489,144 489,158 478,164 467,158 467,144"/>
+        <polygon points="505,176 513,181 513,191 505,196 497,191 497,181"/>
+        <polygon points="340,142 354,150 354,167 340,175 326,167 326,150" opacity=".65"/>
+      </g>
+    </svg>
+
+    <div class="corp-main">
+      <h1 class="corp-brand"><span class="b-dark">ДОМ</span><span class="b-light">СЧЁТ</span></h1>
+      <p class="corp-subtitle">Калькулятор: налог на имущество, содержание, капремонт — квартира и дом</p>
+
+      <div class="hex-btns">
+        <button type="button" id="btnHexSearch" class="hex-btn">
+          <svg class="hex-ico" viewBox="0 0 60 66" aria-hidden="true">
+            <defs><linearGradient id="hg1c" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+            <polygon points="30,2 55,16 55,50 30,64 5,50 5,16" fill="url(#hg1c)"/>
+            <circle cx="27" cy="28" r="8" fill="none" stroke="#fff" stroke-width="3"/>
+            <line x1="33" y1="34" x2="41" y2="42" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+          <span class="hex-label"><strong>Поиск</strong><span>по сайту</span></span>
+        </button>
+
+        <button type="button" id="btnHexNews" class="hex-btn">
+          <svg class="hex-ico" viewBox="0 0 60 66" aria-hidden="true">
+            <defs><linearGradient id="hg2c" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+            <polygon points="30,2 55,16 55,50 30,64 5,50 5,16" fill="url(#hg2c)"/>
+            <rect x="21" y="19" width="18" height="24" rx="2.5" fill="none" stroke="#fff" stroke-width="2.6"/>
+            <line x1="25" y1="26" x2="35" y2="26" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="25" y1="31" x2="35" y2="31" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="25" y1="36" x2="31" y2="36" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span class="hex-label"><strong>Нововведения</strong><span>ЖКХ 2027</span></span>
+        </button>
+
+        <button type="button" id="btnHexCost" class="hex-btn">
+          <svg class="hex-ico" viewBox="0 0 60 66" aria-hidden="true">
+            <defs><linearGradient id="hg3c" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+            <polygon points="30,2 55,16 55,50 30,64 5,50 5,16" fill="url(#hg3c)"/>
+            <path d="M19 40 L27 31 L33 36 L41 25" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M34 24 H42 V32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="hex-label"><strong>Удорожание</strong><span>жилья и земли</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="corp-art" aria-hidden="true">
+      <svg class="corp-fallback" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="skyFc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#93c5fd"/></linearGradient>
+          <linearGradient id="bF1c" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e40af"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+          <linearGradient id="bF2c" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#skyFc)"/>
+        <polygon points="170,220 170,56 232,28 232,220" fill="url(#bF1c)"/>
+        <polygon points="232,220 232,48 296,72 296,220" fill="url(#bF2c)"/>
+        <polygon points="296,220 296,86 400,118 400,220" fill="#1e40af"/>
+        <g stroke="#93c5fd" stroke-opacity=".5" stroke-width="1">
+          <line x1="184" y1="62" x2="220" y2="46"/><line x1="184" y1="82" x2="220" y2="66"/>
+          <line x1="184" y1="102" x2="220" y2="86"/><line x1="184" y1="122" x2="220" y2="106"/>
+          <line x1="184" y1="142" x2="220" y2="126"/><line x1="184" y1="162" x2="220" y2="146"/>
+          <line x1="246" y1="62" x2="282" y2="76"/><line x1="246" y1="82" x2="282" y2="96"/>
+          <line x1="246" y1="102" x2="282" y2="116"/><line x1="246" y1="122" x2="282" y2="136"/>
+          <line x1="246" y1="142" x2="282" y2="156"/><line x1="246" y1="162" x2="282" y2="176"/>
+        </g>
+      </svg>
+      <div class="corp-photo"></div>
+    </div>
+
+    <svg class="corp-curve" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M162,0 C92,55 87,155 192,220" fill="none" stroke="#60a5fa" stroke-width="11" opacity=".85"/>
+      <path d="M145,0 C75,55 70,155 175,220" fill="none" stroke="#1d6fe8" stroke-width="8"/>
+    </svg>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="label-row"><label for="type">Тип жилья</label></div>
+        <select id="type"><option value="flat">Квартира</option><option value="house">Частный дом</option></select>
+      </div>
+      <div>
+        <div class="label-row"><label for="area">Площадь, м²</label><button type="button" class="help-btn" data-help="area">?</button></div>
+        <input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:8px">
+      <div>
+        <div class="label-row"><label for="cadastral">Кадастровая стоимость, ₽</label><button type="button" class="help-btn" data-help="cad">?</button></div>
+        <input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off">
+      </div>
+      <div>
+        <div class="label-row"><label for="propertyRate">Ставка налога, %</label><button type="button" class="help-btn" data-help="rate">?</button></div>
+        <input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:8px">
+      <div>
+        <div class="label-row"><label for="benefitPercent">Льгота, % (если есть)</label><button type="button" class="help-btn" data-help="ben">?</button></div>
+        <input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off">
+      </div>
+      <div>
+        <div class="label-row"><label for="prevTax">Налог за прошлый год, ₽</label><button type="button" class="help-btn" data-help="prev">?</button></div>
+        <input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+
+    <div id="flatBlock" style="margin-top:12px">
+      <div class="label-row"><label>Содержание жилья</label><button type="button" class="help-btn" data-help="maint">?</button></div>
+      <div class="row">
+        <div><label for="maintenanceMonthly">Общая сумма за месяц, ₽</label><input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="maintenanceRate">Ставка, ₽/м²</label><input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="label-row"><label>Капремонт</label><button type="button" class="help-btn" data-help="cap">?</button></div>
+      <div class="row">
+        <div><label for="capitalMonthly">Общая сумма за месяц, ₽</label><input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="capitalRate">Ставка, ₽/м²</label><input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <div id="houseBlock" class="hidden" style="margin-top:12px">
+      <label for="landTax">Земельный налог, ₽/год</label>
+      <input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
+    </div>
+
+    <div class="actions">
+      <button id="btnCalc">Рассчитать</button>
+      <button id="btnPrint" class="gray">Печать / PDF</button>
+      <button id="btnSave" class="gray">Сохранить данные</button>
+      <button id="btnClear" class="gray">Очистить сохранение</button>
+      <span id="saveStatus" class="status"></span>
+    </div>
+  </div>
+
+  <div class="card result" id="result"></div>
+
+  <p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
+</div>
+
+<div id="helpModal" class="help-modal hidden">
+  <div class="help-content">
+    <div class="help-head"><h2 id="helpTitle"></h2><button type="button" id="btnZoom" class="zoom-btn">Увеличить текст</button></div>
+    <div id="helpBody" class="help-scroll"></div>
+    <button type="button" id="helpClose" class="help-close">Понятно</button>
+  </div>
+</div>
+
+<div id="searchModal" class="search-modal hidden">
+  <div class="search-box">
+    <div class="search-head">
+      <h2>Поиск по сайту</h2>
+      <button type="button" id="searchCloseBtn" class="search-close">Закрыть</button>
+    </div>
+    <input type="text" id="searchInput" class="search-input" placeholder="Например: налог, капремонт, тарифы, ЕГРН..." autocomplete="off">
+    <div id="searchResults" class="search-results"></div>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <p id="modalText"></p>
+    <div class="modal-buttons"><button id="btnKeepMonthly"></button><button id="btnKeepRate" class="btn-secondary"></button></div>
+  </div>
+</div>
+
+</body>
+</html>
