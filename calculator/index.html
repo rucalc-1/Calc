@@ -14,10 +14,8 @@
 <div id="jsDiag"></div>
 
 <div id="pageWrap">
-  <a class="back-link" href="../index.html">← На главную</a>
-
   <header class="corp-header">
-    <svg class="corp-hex-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg class="corp-hex-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 224" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="#93c5fd" opacity=".42">
         <polygon points="418,26 438,37 438,60 418,71 398,60 398,37"/>
         <polygon points="452,98 466,106 466,123 452,131 438,123 438,106" fill="#bfdbfe"/>
@@ -93,75 +91,78 @@
     </div>
 
     <svg class="corp-curve" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M162,0 C92,55 87,155 192,220" fill="none" stroke="#60a5fa" stroke-width="11" opacity=".85"/>
-      <path d="M145,0 C75,55 70,155 175,220" fill="none" stroke="#1d6fe8" stroke-width="8"/>
+      <path d="M145,0 C75,55 70,155 175,220" fill="none" stroke="#1e3a8a" stroke-width="10" stroke-linecap="round"/>
     </svg>
   </header>
 
-  <div class="card">
-    <div class="row">
-      <div>
-        <div class="label-row"><label for="type">Тип жилья</label></div>
-        <select id="type"><option value="flat">Квартира</option><option value="house">Частный дом</option></select>
-      </div>
-      <div>
-        <div class="label-row"><label for="area">Площадь, м²</label><button type="button" class="help-btn" data-help="area">?</button></div>
-        <input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
-      </div>
-    </div>
+  <main class="page-inner">
+    <a class="back-link" href="../index.html">← На главную</a>
 
-    <div class="row" style="margin-top:8px">
-      <div>
-        <div class="label-row"><label for="cadastral">Кадастровая стоимость, ₽</label><button type="button" class="help-btn" data-help="cad">?</button></div>
-        <input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off">
-      </div>
-      <div>
-        <div class="label-row"><label for="propertyRate">Ставка налога, %</label><button type="button" class="help-btn" data-help="rate">?</button></div>
-        <input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off">
-      </div>
-    </div>
-
-    <div class="row" style="margin-top:8px">
-      <div>
-        <div class="label-row"><label for="benefitPercent">Льгота, % (если есть)</label><button type="button" class="help-btn" data-help="ben">?</button></div>
-        <input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off">
-      </div>
-      <div>
-        <div class="label-row"><label for="prevTax">Налог за прошлый год, ₽</label><button type="button" class="help-btn" data-help="prev">?</button></div>
-        <input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off">
-      </div>
-    </div>
-
-    <div id="flatBlock" style="margin-top:12px">
-      <div class="label-row"><label>Содержание жилья</label><button type="button" class="help-btn" data-help="maint">?</button></div>
+    <div class="card">
       <div class="row">
-        <div><label for="maintenanceMonthly">Общая сумма за месяц, ₽</label><input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off"></div>
-        <div><label for="maintenanceRate">Ставка, ₽/м²</label><input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off"></div>
+        <div>
+          <div class="label-row"><label for="type">Тип жилья</label></div>
+          <select id="type"><option value="flat">Квартира</option><option value="house">Частный дом</option></select>
+        </div>
+        <div>
+          <div class="label-row"><label for="area">Площадь, м²</label><button type="button" class="help-btn" data-help="area">?</button></div>
+          <input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
+        </div>
       </div>
-      <div class="label-row"><label>Капремонт</label><button type="button" class="help-btn" data-help="cap">?</button></div>
-      <div class="row">
-        <div><label for="capitalMonthly">Общая сумма за месяц, ₽</label><input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off"></div>
-        <div><label for="capitalRate">Ставка, ₽/м²</label><input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off"></div>
+
+      <div class="row" style="margin-top:8px">
+        <div>
+          <div class="label-row"><label for="cadastral">Кадастровая стоимость, ₽</label><button type="button" class="help-btn" data-help="cad">?</button></div>
+          <input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off">
+        </div>
+        <div>
+          <div class="label-row"><label for="propertyRate">Ставка налога, %</label><button type="button" class="help-btn" data-help="rate">?</button></div>
+          <input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <div>
+          <div class="label-row"><label for="benefitPercent">Льгота, % (если есть)</label><button type="button" class="help-btn" data-help="ben">?</button></div>
+          <input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off">
+        </div>
+        <div>
+          <div class="label-row"><label for="prevTax">Налог за прошлый год, ₽</label><button type="button" class="help-btn" data-help="prev">?</button></div>
+          <input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off">
+        </div>
+      </div>
+
+      <div id="flatBlock" style="margin-top:12px">
+        <div class="label-row"><label>Содержание жилья</label><button type="button" class="help-btn" data-help="maint">?</button></div>
+        <div class="row">
+          <div><label for="maintenanceMonthly">Общая сумма за месяц, ₽</label><input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="maintenanceRate">Ставка, ₽/м²</label><input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <div class="label-row"><label>Капремонт</label><button type="button" class="help-btn" data-help="cap">?</button></div>
+        <div class="row">
+          <div><label for="capitalMonthly">Общая сумма за месяц, ₽</label><input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="capitalRate">Ставка, ₽/м²</label><input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off"></div>
+        </div>
+      </div>
+
+      <div id="houseBlock" class="hidden" style="margin-top:12px">
+        <label for="landTax">Земельный налог, ₽/год</label>
+        <input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
+      </div>
+
+      <div class="actions">
+        <button id="btnCalc">Рассчитать</button>
+        <button id="btnPrint" class="gray">Печать / PDF</button>
+        <button id="btnSave" class="gray">Сохранить данные</button>
+        <button id="btnClear" class="gray">Очистить сохранение</button>
+        <span id="saveStatus" class="status"></span>
       </div>
     </div>
 
-    <div id="houseBlock" class="hidden" style="margin-top:12px">
-      <label for="landTax">Земельный налог, ₽/год</label>
-      <input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
-    </div>
+    <div class="card result" id="result"></div>
 
-    <div class="actions">
-      <button id="btnCalc">Рассчитать</button>
-      <button id="btnPrint" class="gray">Печать / PDF</button>
-      <button id="btnSave" class="gray">Сохранить данные</button>
-      <button id="btnClear" class="gray">Очистить сохранение</button>
-      <span id="saveStatus" class="status"></span>
-    </div>
-  </div>
-
-  <div class="card result" id="result"></div>
-
-  <p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
+    <p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
+  </main>
 </div>
 
 <div id="helpModal" class="help-modal hidden">
