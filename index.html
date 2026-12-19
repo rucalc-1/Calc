@@ -13,8 +13,7 @@
 
 <div id="pageWrap">
   <header class="corp-header">
-    <!-- Фоновые шестиугольники разного размера -->
-    <svg class="corp-hex-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg class="corp-hex-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 224" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="#93c5fd" opacity=".42">
         <polygon points="418,26 438,37 438,60 418,71 398,60 398,37"/>
         <polygon points="452,98 466,106 466,123 452,131 438,123 438,106" fill="#bfdbfe"/>
@@ -67,7 +66,6 @@
     </div>
 
     <div class="corp-art" aria-hidden="true">
-      <!-- Резервный силуэт здания, пока нет фото -->
       <svg class="corp-fallback" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="skyF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#93c5fd"/></linearGradient>
@@ -90,46 +88,55 @@
       <div class="corp-photo"></div>
     </div>
 
-    <!-- Синяя изогнутая лента по линии отделения фото -->
+    <!-- Одна более тёмная полоса по изогнутому срезу -->
     <svg class="corp-curve" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M162,0 C92,55 87,155 192,220" fill="none" stroke="#60a5fa" stroke-width="11" opacity=".85"/>
-      <path d="M145,0 C75,55 70,155 175,220" fill="none" stroke="#1d6fe8" stroke-width="8"/>
+      <path d="M145,0 C75,55 70,155 175,220" fill="none" stroke="#1e3a8a" stroke-width="10" stroke-linecap="round"/>
     </svg>
   </header>
 
-  <div class="menu-grid">
-    <a class="menu-card card-calc" href="calculator/">
-      <div class="menu-card-content">
-        <h2>Калькулятор расходов</h2>
-        <p>Налог на имущество, содержание жилья, капремонт, сравнение квартиры и частного дома.</p>
-        <span class="btn">Открыть калькулятор</span>
-      </div>
-    </a>
+  <main class="page-inner">
+    <div class="menu-grid">
+      <a class="menu-card card-calc" href="calculator/">
+        <div class="menu-card-content">
+          <h2>Калькулятор расходов</h2>
+          <p>Налог на имущество, содержание жилья, капремонт, сравнение квартиры и частного дома.</p>
+          <span class="btn">Открыть калькулятор</span>
+        </div>
+      </a>
 
-    <div class="menu-card card-zhkh" role="button" tabindex="0" data-open-help="news2027">
-      <div class="menu-card-content">
-        <h2>Нововведения ЖКХ 2027</h2>
-        <p>Электронные квитанции с 1 сентября 2027, платная бумажная доставка для УК, рост тарифов.</p>
-        <span class="btn">Подробнее</span>
+      <div class="menu-card card-zhkh" role="button" tabindex="0" data-open-help="news2027">
+        <div class="menu-card-content">
+          <h2>Нововведения ЖКХ 2027</h2>
+          <p>Электронные квитанции с 1 сентября 2027, платная бумажная доставка для УК, рост тарифов.</p>
+          <span class="btn">Подробнее</span>
+        </div>
+      </div>
+
+      <div class="menu-card card-cost" role="button" tabindex="0" data-open-help="cost2027">
+        <div class="menu-card-content">
+          <h2>Удорожание жилья и земли 2027</h2>
+          <p>Контроль ЕГРН, земельный налог до 1,5%, сельхозземли, капремонт, поверка счётчиков.</p>
+          <span class="btn">Подробнее</span>
+        </div>
       </div>
     </div>
 
-    <div class="menu-card card-cost" role="button" tabindex="0" data-open-help="cost2027">
-      <div class="menu-card-content">
-        <h2>Удорожание жилья и земли 2027</h2>
-        <p>Контроль ЕГРН, земельный налог до 1,5%, сельхозземли, капремонт, поверка счётчиков.</p>
-        <span class="btn">Подробнее</span>
-      </div>
-    </div>
-  </div>
+    <article class="article-card">
+      <h2>Налог на коммерческую недвижимость в 2027 году: Краснодарский край и ДНР</h2>
+      <p>Для торговых и бизнес-центров, административных и офисных помещений налог рассчитывается от кадастровой стоимости. Предельная федеральная ставка для организаций по таким объектам — <strong>до 2%</strong>, а для очень дорогой недвижимости (кадастровая стоимость свыше 300 млн ₽) может применяться повышенная ставка <strong>до 2,5%</strong>.</p>
+      <p>В <strong>Краснодарском крае</strong> сейчас для крупных ТЦ и БЦ по кадастровой стоимости действует ставка 2% (для организаций), для иных коммерческих объектов — 0,5–1%; у физических лиц ставка зависит от вида объекта и составляет 0,5–2%. В 2027 году рост платежа возможен за счёт новой кадастровой оценки и пересмотра стоимости объектов, а по дорогим зданиям свыше 300 млн ₽ — вплоть до 2,5%.</p>
+      <p>В <strong>ДНР</strong> завершается переходный период налоговой интеграции: регион переходит на российские правила и кадастровую оценку. Во время переходного периода ставки были пониженными, а к 2027 году коммерческая недвижимость выравнивается по общим федеральным пределам — в перспективе до 2%. Из-за этого рост налога для собственников помещений может быть кратным по сравнению с прежними начислениями.</p>
+      <p>Важно учитывать: при изменении характеристик объекта в ЕГРН (площадь, назначение, разрешённое использование) или после новой кадастровой оценки ограничение роста +10% может не применяться. Поэтому перед покупкой или сдачей коммерческого помещения стоит проверить актуальную кадастровую стоимость и региональную ставку.</p>
+    </article>
 
-  <p class="note">
-    Полезные ссылки:
-    <a href="https://dom.gosuslugi.ru/" target="_blank" rel="noopener">ГИС ЖКХ</a>,
-    <a href="https://rosreestr.gov.ru/" target="_blank" rel="noopener">Росреестр</a>,
-    <a href="https://www.nalog.gov.ru/" target="_blank" rel="noopener">ФНС</a>,
-    <a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Госуслуги</a>.
-  </p>
+    <p class="note">
+      Полезные ссылки:
+      <a href="https://dom.gosuslugi.ru/" target="_blank" rel="noopener">ГИС ЖКХ</a>,
+      <a href="https://rosreestr.gov.ru/" target="_blank" rel="noopener">Росреестр</a>,
+      <a href="https://www.nalog.gov.ru/" target="_blank" rel="noopener">ФНС</a>,
+      <a href="https://www.gosuslugi.ru/" target="_blank" rel="noopener">Госуслуги</a>.
+    </p>
+  </main>
 </div>
 
 <div id="helpModal" class="help-modal hidden">
