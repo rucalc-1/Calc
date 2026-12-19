@@ -64,16 +64,91 @@ function toggleZoom(){
   var bz=document.getElementById('btnZoom');
   if(bz)bz.textContent=hc.classList.contains('big')?'Обычный текст':'Увеличить текст';
 }
-window.openHelp=openHelp;window.closeHelp=closeHelp;
+
+/* === Поиск по сайту и справкам === */
+function getSearchItems(){
+  var inSub=location.pathname.indexOf('/calculator')!==-1;
+  var calcHref=inSub?'./':'calculator/';
+  var homeHref=inSub?'../index.html':'index.html';
+  return [
+    {title:'Калькулятор расходов',desc:'Налоги, содержание, капремонт, квартира и дом',href:calcHref,kw:'калькулятор расход налог квартира дом содержание капремонт расчёт'},
+    {title:'Главная страница',desc:'Меню разделов и ссылки',href:homeHref,kw:'главная меню домсчёт'},
+    {title:'Нововведения ЖКХ 2027',desc:'Квитанции, тарифы, капремонт',help:'news2027',kw:'жкх 2027 нововведения квитанции госуслуги тарифы рост почта бумажные'},
+    {title:'Удорожание жилья и земли 2027',desc:'ЕГРН, налог на землю, счётчики',help:'cost2027',kw:'удорожание 2027 земля налог егрн роскадастр сельхозземли капремонт аршин счётчики поверка 1.5'},
+    {title:'Площадь и вычет',desc:'Дробные числа, 20 м² / 50 м²',help:'area',kw:'площадь вычет 20 50 дробная запятая точка квадратные метры'},
+    {title:'Содержание жилья',desc:'Сумма за месяц или ставка за м²',help:'maint',kw:'содержание жилья ук управляющая компания ставка месяц квитанция'},
+    {title:'Капремонт',desc:'Взнос за месяц или ставка за м²',help:'cap',kw:'капремонт взнос ставка месяц квитанция'},
+    {title:'Кадастровая стоимость',desc:'Откуда взять и как проверить',help:'cad',kw:'кадастровая стоимость росреестр нспд егрн госуслуги'},
+    {title:'Ставка налога',desc:'0,1% базовая, до 0,3% в городах',help:'rate',kw:'ставка налог 0.1 0.3 самара имущество'},
+    {title:'Льгота по налогу',desc:'Пенсионеры, инвалиды, многодетные',help:'ben',kw:'льгота пенсионер инвалид многодетный вычет освобождение'},
+    {title:'Налог за прошлый год',desc:'Лимит роста +10% (ст. 408 НК РФ)',help:'prev',kw:'прошлый год лимит 10 процент 1.1 коэффициент'},
+    {title:'ГИС ЖКХ',desc:'Тарифы и начисления',href:'https://dom.gosuslugi.ru/',kw:'гис жкх тарифы начисления'},
+    {title:'Росреестр',desc:'ЕГРН и кадастровая стоимость',href:'https://rosreestr.gov.ru/',kw:'росреестр егрн кадастр'},
+    {title:'ФНС России',desc:'Налоги, ставки, льготы',href:'https://www.nalog.gov.ru/',kw:'фнс налог ставки льготы'}
+  ];
+}
+function normSearch(s){return String(s||'').toLowerCase().replace(/ё/g,'е').trim();}
+
+function renderSearch(query){
+  var box=document.getElementById('searchResults');if(!box)return;
+  var items=getSearchItems();
+  var q=normSearch(query);
+  var list=items.filter(function(it){
+    if(!q)return true;
+    var hay=normSearch(it.title+' '+it.desc+' '+(it.kw||''));
+    return hay.indexOf(q)!==-1;
+  });
+  if(!list.length){
+    box.innerHTML='<div class="search-empty">Ничего не найдено. Попробуйте: налог, капремонт, тарифы, ЕГРН, счётчики.</div>';
+    return;
+  }
+  box.innerHTML='';
+  list.forEach(function(it){
+    var el=document.createElement(it.href?'a':'button');
+    el.className='search-item';
+    if(it.href){
+      el.href=it.href;
+      if(it.href.indexOf('http')===0){el.target='_blank';el.rel='noopener';}
+      el.addEventListener('click',closeSearch);
+    }else{
+      el.type='button';
+      el.addEventListener('click',function(){closeSearch();openHelp(it.help);});
+    }
+    el.innerHTML='<strong>'+it.title+'</strong><span>'+it.desc+'</span>';
+    box.appendChild(el);
+  });
+}
+function openSearch(){
+  var sm=document.getElementById('searchModal');if(!sm)return;
+  sm.classList.remove('hidden');sm.style.display='flex';
+  var pw=document.getElementById('pageWrap');if(pw)pw.classList.add('blur');
+  var inp=document.getElementById('searchInput');
+  if(inp){inp.value='';renderSearch('');setTimeout(function(){inp.focus();},60);}
+}
+function closeSearch(){
+  var sm=document.getElementById('searchModal');
+  if(sm){sm.classList.add('hidden');sm.style.display='none';}
+  var pw=document.getElementById('pageWrap');if(pw)pw.classList.remove('blur');
+}
+
+window.openHelp=openHelp;window.closeHelp=closeHelp;window.openSearch=openSearch;window.closeSearch=closeSearch;
 
 document.addEventListener('DOMContentLoaded',function(){
   var bz=document.getElementById('btnZoom');if(bz)bz.addEventListener('click',toggleZoom);
   var hc=document.getElementById('helpClose');if(hc)hc.addEventListener('click',closeHelp);
   var hm=document.getElementById('helpModal');
-  if(hm){
-    hm.addEventListener('click',function(e){if(e.target===this)closeHelp();});
-  }
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeHelp();});
+  if(hm)hm.addEventListener('click',function(e){if(e.target===this)closeHelp();});
+
+  var inp=document.getElementById('searchInput');
+  if(inp)inp.addEventListener('input',function(){renderSearch(inp.value);});
+  var scl=document.getElementById('searchCloseBtn');if(scl)scl.addEventListener('click',closeSearch);
+  var sm=document.getElementById('searchModal');
+  if(sm)sm.addEventListener('click',function(e){if(e.target===this)closeSearch();});
+
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){closeHelp();closeSearch();var m=document.getElementById('modal');if(m)m.classList.add('hidden');}
+  });
+
   document.querySelectorAll('.help-btn').forEach(function(b){
     b.addEventListener('click',function(){openHelp(b.getAttribute('data-help'));});
   });
@@ -83,6 +158,11 @@ document.addEventListener('DOMContentLoaded',function(){
       if(e.key==='Enter'||e.key===' '){e.preventDefault();openHelp(el.getAttribute('data-open-help'));}
     });
   });
+
+  var hSearch=document.getElementById('btnHexSearch');if(hSearch)hSearch.addEventListener('click',openSearch);
+  var hNews=document.getElementById('btnHexNews');if(hNews)hNews.addEventListener('click',function(){openHelp('news2027');});
+  var hCost=document.getElementById('btnHexCost');if(hCost)hCost.addEventListener('click',function(){openHelp('cost2027');});
+
   var bn=document.getElementById('btnNews');if(bn)bn.addEventListener('click',function(){openHelp('news2027');});
   var bc=document.getElementById('btnCost');if(bc)bc.addEventListener('click',function(){openHelp('cost2027');});
 });
