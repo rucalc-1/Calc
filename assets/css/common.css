@@ -1,5 +1,14 @@
 *{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;max-width:780px;margin:18px auto;padding:0 12px;background:#eef4fb;color:#111;position:relative}
+body{
+  font-family:system-ui,sans-serif;
+  max-width:780px;
+  margin:18px auto;
+  padding:0 12px;
+  background:linear-gradient(180deg,#f8fbff 0%,#eef5fc 100%);
+  min-height:100vh;
+  color:#111;
+  position:relative;
+}
 .hidden{display:none!important}
 
 .header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 10px}
@@ -13,40 +22,105 @@ body{font-family:system-ui,sans-serif;max-width:780px;margin:18px auto;padding:0
 .news-btn.alt:hover,.news-btn.alt:active{background:#fef3c7;color:#92400e;border-color:#fcd34d}
 .news-btn .short{display:none}
 
-.card,.result{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.07);margin-bottom:12px;position:relative;z-index:1}
+.card,.result{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.06);margin-bottom:12px;position:relative;z-index:1}
 button{font-family:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;padding:9px 16px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:.98rem;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 16px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:.94rem;font-weight:600;cursor:pointer}
 .btn:hover{background:#1d4ed8}
 .gray{background:#e5e7eb;color:#111}.gray:hover{background:#d1d5db}
 .note{font-size:.82rem;color:#64748b;margin-top:8px;line-height:1.35;position:relative;z-index:1}
 .note a{color:#2563eb;text-decoration:none}
 
-/* Адаптивная картинка-скетч: растягивается на ПК, сжимается на телефоне */
-.hero-art{
-  width:100%;
-  margin:4px auto 10px;
-  display:flex;
-  justify-content:center;
-  opacity:.58;
-  mix-blend-mode:multiply;
-  pointer-events:none;
-  -webkit-mask-image:radial-gradient(ellipse 88% 88% at 50% 50%, #000 60%, transparent 100%);
-  mask-image:radial-gradient(ellipse 88% 88% at 50% 50%, #000 60%, transparent 100%);
+/* Меню на главной: 3 высоких столбца с фоновыми картинками */
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin:10px 0 14px;
+  position:relative;
+  z-index:1;
 }
-.hero-art img{
-  display:block;
+.menu-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  min-height:360px;
+  border-radius:14px;
+  overflow:hidden;
+  text-decoration:none;
+  color:#fff;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(15,23,42,.12);
+  border:none;
+  padding:0;
+  background-color:#334155;
+  background-size:cover;
+  background-position:center;
+  transition:transform .15s ease, box-shadow .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.menu-card:hover,.menu-card:focus-visible{
+  transform:translateY(-2px);
+  box-shadow:0 8px 22px rgba(15,23,42,.18);
+  outline:none;
+}
+.menu-card:active{transform:translateY(0)}
+
+/* Градиент: сверху картинка чистая, с середины вниз — затемнение под текст */
+.menu-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    to bottom,
+    rgba(15,23,42,0) 0%,
+    rgba(15,23,42,.08) 35%,
+    rgba(15,23,42,.72) 62%,
+    rgba(15,23,42,.92) 100%
+  );
+  z-index:0;
+}
+.menu-card-content{
+  position:relative;
+  z-index:1;
+  padding:14px 14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-height:54%;
+  justify-content:flex-end;
+}
+.menu-card h2{margin:0;font-size:1.02rem;line-height:1.25;color:#fff}
+.menu-card p{margin:0 0 4px;font-size:.84rem;line-height:1.38;color:rgba(255,255,255,.88)}
+.menu-card .btn{
   width:100%;
-  height:auto;
-  max-width:100%;
-  filter:grayscale(100%) contrast(1.04);
+  margin-top:4px;
+  background:rgba(37,99,235,.95);
+}
+.menu-card .btn:hover{background:#1d4ed8}
+.menu-card.card-zhkh .btn,
+.menu-card.card-cost .btn{
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.35);
+  color:#fff;
+  backdrop-filter:blur(2px);
+}
+.menu-card.card-zhkh .btn:hover,
+.menu-card.card-cost .btn:hover{
+  background:rgba(255,255,255,.26);
 }
 
-/* Меню на главной */
-.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;position:relative;z-index:1}
-.menu-card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.07);display:flex;flex-direction:column;justify-content:space-between}
-.menu-card h2{margin:0 0 6px;font-size:1.05rem}
-.menu-card p{margin:0 0 12px;font-size:.9rem;color:#475569;line-height:1.4}
-.menu-card .btn{margin-top:auto;width:100%}
+/* Конкретные фоновые картинки */
+.card-calc{
+  background-image:url('../images/menu_calc.jpg');
+}
+.card-zhkh{
+  background-image:url('../images/menu_zhkh.jpg');
+}
+.card-cost{
+  background-image:url('../images/menu_cost.jpg');
+}
+
 .back-link{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;font-size:.86rem;color:#2563eb;text-decoration:none;font-weight:500}
 .back-link:hover{text-decoration:underline}
 
@@ -72,6 +146,11 @@ button{font-family:inherit}
 .btn-secondary{background:#e5e7eb;color:#111}
 #jsDiag{display:none;background:#fee2e2;color:#991b1b;padding:10px;margin:8px auto;border:1px solid #f87171;border-radius:8px;font-size:13px;position:relative;z-index:3}
 
+@media(max-width:680px){
+  .menu-grid{grid-template-columns:1fr;gap:12px}
+  .menu-card{min-height:260px}
+  .menu-card-content{min-height:50%}
+}
 @media(max-width:480px){
   .header-row{gap:8px}
   .news-btn{padding:4px 8px}
@@ -81,5 +160,5 @@ button{font-family:inherit}
 @media print{
   body{background:#fff;margin:0;max-width:none}
   .card,.result,.menu-card{box-shadow:none;border:1px solid #ddd}
-  .actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.hero-art,.menu-grid{display:none!important}
+  .actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.menu-grid{display:none!important}
 }
