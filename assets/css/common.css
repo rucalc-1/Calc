@@ -2,7 +2,7 @@
 body{
   font-family:system-ui,sans-serif;
   max-width:780px;
-  margin:18px auto;
+  margin:16px auto;
   padding:0 12px;
   background:linear-gradient(180deg,#f8fbff 0%,#eef5fc 100%);
   min-height:100vh;
@@ -11,26 +11,142 @@ body{
 }
 .hidden{display:none!important}
 
-.header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 10px}
-.header-text{flex:1 1 auto;min-width:0}
-.header-text h1{font-size:clamp(1.05rem,4vw,1.35rem);margin:0 0 4px;line-height:1.2}
-.header-text .subtitle{margin:0;font-size:clamp(.82rem,2.6vw,.92rem);color:#475569;line-height:1.3}
-.header-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0}
-.news-btn{margin:0;padding:5px 10px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:clamp(.68rem,2.3vw,.82rem);font-weight:600;cursor:pointer;white-space:nowrap;line-height:1.2;text-align:center}
-.news-btn:hover,.news-btn:active{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
-.news-btn.alt{border-color:#fde68a;background:#fffbeb;color:#b45309}
-.news-btn.alt:hover,.news-btn.alt:active{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+/* === Корпоративная шапка в стиле баннера === */
+.corp-header{
+  position:relative;
+  overflow:hidden;
+  border-radius:14px;
+  background:linear-gradient(135deg,#ffffff 0%,#f2f8ff 55%,#dbeafe 100%);
+  border:1px solid #cfe2ff;
+  box-shadow:0 6px 20px rgba(15,23,42,.10);
+  margin:4px 0 14px;
+  min-height:148px;
+  display:flex;
+  align-items:stretch;
+  z-index:1;
+}
+/* Гексагоны на фоне слева/сверху */
+.corp-header::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104'%3E%3Cg fill='none' stroke='%2393c5fd' stroke-opacity='.35' stroke-width='1.2'%3E%3Cpolygon points='30,2 58,18 58,52 30,68 2,52 2,18'/%3E%3Cpolygon points='90,38 118,54 118,88 90,104 62,88 62,54'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:repeat;
+  opacity:.55;
+  pointer-events:none;
+}
+/* Синий скошенный акцент слева */
+.corp-header::after{
+  content:"";
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:14px;
+  background:linear-gradient(180deg,#1d6fe8,#0b4db8);
+  clip-path:polygon(0 0,100% 0,45% 100%,0 100%);
+  pointer-events:none;
+}
+.corp-main{
+  position:relative;
+  z-index:2;
+  flex:1 1 58%;
+  min-width:0;
+  padding:16px 18px 14px 24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.corp-brand{
+  margin:0 0 4px;
+  font-size:clamp(1.35rem,4.6vw,1.85rem);
+  font-weight:800;
+  letter-spacing:.02em;
+  color:#0b5ed7;
+  line-height:1.1;
+  text-transform:uppercase;
+}
+.corp-underline{
+  width:120px;
+  height:3px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#1d6fe8,#60a5fa);
+  margin:5px 0 7px;
+}
+.corp-subtitle{
+  margin:0 0 10px;
+  font-size:clamp(.8rem,2.5vw,.9rem);
+  color:#475569;
+  line-height:1.32;
+}
+.corp-btns{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+.news-btn{
+  margin:0;
+  padding:5px 11px;
+  border-radius:999px;
+  border:1px solid #93c5fd;
+  background:#ffffff;
+  color:#0b5ed7;
+  font-size:clamp(.68rem,2.2vw,.8rem);
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  line-height:1.2;
+}
+.news-btn:hover,.news-btn:active{background:#dbeafe;color:#0b4db8}
+.news-btn.alt{border-color:#fcd34d;background:#fffdf5;color:#b45309}
+.news-btn.alt:hover,.news-btn.alt:active{background:#fef3c7;color:#92400e}
 .news-btn .short{display:none}
 
-.card,.result{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.06);margin-bottom:12px;position:relative;z-index:1}
+/* Правая часть шапки: скошенный синий разделитель + здание */
+.corp-art{
+  position:relative;
+  flex:0 0 42%;
+  min-width:170px;
+  overflow:hidden;
+}
+.corp-art svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+/* === Карточки и кнопки === */
+.card,.result{
+  background:#fff;
+  border-radius:12px;
+  padding:16px;
+  box-shadow:0 2px 10px rgba(15,23,42,.06);
+  margin-bottom:12px;
+  position:relative;
+  z-index:1;
+}
 button{font-family:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 16px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:.94rem;font-weight:600;cursor:pointer}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  padding:9px 16px;
+  background:#2563eb;
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  font-size:.94rem;
+  font-weight:600;
+  cursor:pointer;
+}
 .btn:hover{background:#1d4ed8}
 .gray{background:#e5e7eb;color:#111}.gray:hover{background:#d1d5db}
 .note{font-size:.82rem;color:#64748b;margin-top:8px;line-height:1.35;position:relative;z-index:1}
 .note a{color:#2563eb;text-decoration:none}
 
-/* Меню на главной: 3 высоких столбца с фоновыми картинками */
+/* === 3 высоких столбика с картинками (contain) === */
 .menu-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -44,41 +160,44 @@ button{font-family:inherit}
   display:flex;
   flex-direction:column;
   justify-content:flex-end;
-  min-height:360px;
+  min-height:390px;
   border-radius:14px;
   overflow:hidden;
   text-decoration:none;
-  color:#fff;
+  color:#0f172a;
   cursor:pointer;
-  box-shadow:0 4px 16px rgba(15,23,42,.12);
-  border:none;
+  box-shadow:0 4px 16px rgba(15,23,42,.09);
+  border:1px solid #d7e6fb;
   padding:0;
-  background-color:#334155;
-  background-size:cover;
-  background-position:center;
+  background-color:#f7fbff;
+  /* Ключевое правило: вписать целиком по высоте или ширине, что наступит раньше */
+  background-size:contain;
+  background-repeat:no-repeat;
+  background-position:center 18%;
   transition:transform .15s ease, box-shadow .15s ease;
   -webkit-tap-highlight-color:transparent;
 }
 .menu-card:hover,.menu-card:focus-visible{
   transform:translateY(-2px);
-  box-shadow:0 8px 22px rgba(15,23,42,.18);
+  box-shadow:0 8px 22px rgba(37,99,235,.18);
   outline:none;
 }
 .menu-card:active{transform:translateY(0)}
 
-/* Градиент: сверху картинка чистая, с середины вниз — затемнение под текст */
+/* Мягкая светлая подложка снизу, чтобы текст читался поверх любой картинки */
 .menu-card::before{
   content:"";
   position:absolute;
   inset:0;
   background:linear-gradient(
     to bottom,
-    rgba(15,23,42,0) 0%,
-    rgba(15,23,42,.08) 35%,
-    rgba(15,23,42,.72) 62%,
-    rgba(15,23,42,.92) 100%
+    rgba(247,251,255,0) 0%,
+    rgba(247,251,255,0) 44%,
+    rgba(247,251,255,.92) 64%,
+    #f7fbff 100%
   );
   z-index:0;
+  pointer-events:none;
 }
 .menu-card-content{
   position:relative;
@@ -86,45 +205,49 @@ button{font-family:inherit}
   padding:14px 14px 16px;
   display:flex;
   flex-direction:column;
-  gap:8px;
-  min-height:54%;
+  gap:7px;
+  min-height:52%;
   justify-content:flex-end;
 }
-.menu-card h2{margin:0;font-size:1.02rem;line-height:1.25;color:#fff}
-.menu-card p{margin:0 0 4px;font-size:.84rem;line-height:1.38;color:rgba(255,255,255,.88)}
+.menu-card h2{margin:0;font-size:1.02rem;line-height:1.25;color:#0b5ed7}
+.menu-card p{margin:0 0 4px;font-size:.84rem;line-height:1.38;color:#475569}
 .menu-card .btn{
   width:100%;
   margin-top:4px;
-  background:rgba(37,99,235,.95);
+  background:#2563eb;
+  color:#fff;
 }
 .menu-card .btn:hover{background:#1d4ed8}
 .menu-card.card-zhkh .btn,
 .menu-card.card-cost .btn{
-  background:rgba(255,255,255,.16);
-  border:1px solid rgba(255,255,255,.35);
-  color:#fff;
-  backdrop-filter:blur(2px);
+  background:#ffffff;
+  border:1px solid #93c5fd;
+  color:#0b5ed7;
 }
-.menu-card.card-zhkh .btn:hover,
-.menu-card.card-cost .btn:hover{
-  background:rgba(255,255,255,.26);
+.menu-card.card-cost .btn{
+  border-color:#fcd34d;
+  color:#b45309;
 }
+.menu-card.card-zhkh .btn:hover{background:#dbeafe}
+.menu-card.card-cost .btn:hover{background:#fef3c7}
 
-/* Конкретные фоновые картинки */
-.card-calc{
-  background-image:url('../images/menu_calc.jpg');
-}
-.card-zhkh{
-  background-image:url('../images/menu_zhkh.jpg');
-}
-.card-cost{
-  background-image:url('../images/menu_cost.jpg');
-}
+.card-calc{background-image:url('../images/menu_calc.jpg')}
+.card-zhkh{background-image:url('../images/menu_zhkh.jpg')}
+.card-cost{background-image:url('../images/menu_cost.jpg')}
 
-.back-link{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;font-size:.86rem;color:#2563eb;text-decoration:none;font-weight:500}
+.back-link{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin:0 0 6px;
+  font-size:.86rem;
+  color:#0b5ed7;
+  text-decoration:none;
+  font-weight:600;
+}
 .back-link:hover{text-decoration:underline}
 
-/* Модалки и справка */
+/* === Модалки и справка === */
 #pageWrap{position:relative;z-index:2;transition:filter .15s,opacity .15s}
 #pageWrap.blur{filter:blur(3px);opacity:.7;pointer-events:none;user-select:none}
 .modal,.help-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(15,23,42,.38)}
@@ -146,19 +269,23 @@ button{font-family:inherit}
 .btn-secondary{background:#e5e7eb;color:#111}
 #jsDiag{display:none;background:#fee2e2;color:#991b1b;padding:10px;margin:8px auto;border:1px solid #f87171;border-radius:8px;font-size:13px;position:relative;z-index:3}
 
-@media(max-width:680px){
+@media(max-width:640px){
   .menu-grid{grid-template-columns:1fr;gap:12px}
-  .menu-card{min-height:260px}
+  .menu-card{min-height:290px}
   .menu-card-content{min-height:50%}
+  .corp-art{flex:0 0 34%;min-width:110px}
+  .corp-main{padding:13px 12px 12px 18px}
 }
-@media(max-width:480px){
-  .header-row{gap:8px}
+@media(max-width:460px){
+  .corp-header{min-height:128px}
+  .corp-art{flex:0 0 30%;min-width:92px}
   .news-btn{padding:4px 8px}
   .news-btn .full{display:none}
   .news-btn .short{display:inline}
+  .corp-underline{width:80px}
 }
 @media print{
   body{background:#fff;margin:0;max-width:none}
-  .card,.result,.menu-card{box-shadow:none;border:1px solid #ddd}
-  .actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.menu-grid{display:none!important}
+  .card,.result,.menu-card,.corp-header{box-shadow:none;border:1px solid #ddd}
+  .actions,.help-btn,.news-btn,.modal,.help-modal,#jsDiag,.status,#jsStatus,.menu-grid,.corp-btns{display:none!important}
 }
