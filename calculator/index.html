@@ -1,1 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор расходов на жильё</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<link rel="stylesheet" href="../assets/css/calculator.css">
+<script src="../assets/js/common.js" defer></script>
+<script src="../assets/js/calculator.js" defer></script>
+</head>
+<body>
 
+<div id="jsDiag"></div>
+
+<div id="pageWrap">
+  <a class="back-link" href="../index.html">← На главную</a>
+
+  <div class="header-row">
+    <div class="header-text">
+      <h1>Калькулятор расходов на жильё</h1>
+      <p class="subtitle">Сравните ежемесячные и годовые расходы для квартиры и частного дома.</p>
+    </div>
+    <div class="header-btns">
+      <button type="button" id="btnNews" class="news-btn"><span class="full">Нововведения ЖКХ 2027</span><span class="short">ЖКХ 2027</span></button>
+      <button type="button" id="btnCost" class="news-btn alt"><span class="full">Удорожание жилья и земли 2027</span><span class="short">Удорожание 2027</span></button>
+    </div>
+  </div>
+
+  <div class="hero-art" aria-hidden="true">
+    <img src="../assets/images/house.jpg" alt="" onerror="this.style.display='none'">
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="label-row"><label for="type">Тип жилья</label></div>
+        <select id="type"><option value="flat">Квартира</option><option value="house">Частный дом</option></select>
+      </div>
+      <div>
+        <div class="label-row"><label for="area">Площадь, м²</label><button type="button" class="help-btn" data-help="area">?</button></div>
+        <input type="text" id="area" value="69" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:8px">
+      <div>
+        <div class="label-row"><label for="cadastral">Кадастровая стоимость, ₽</label><button type="button" class="help-btn" data-help="cad">?</button></div>
+        <input type="text" id="cadastral" value="3000000" inputmode="decimal" autocomplete="off">
+      </div>
+      <div>
+        <div class="label-row"><label for="propertyRate">Ставка налога, %</label><button type="button" class="help-btn" data-help="rate">?</button></div>
+        <input type="text" id="propertyRate" value="0.3" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:8px">
+      <div>
+        <div class="label-row"><label for="benefitPercent">Льгота, % (если есть)</label><button type="button" class="help-btn" data-help="ben">?</button></div>
+        <input type="text" id="benefitPercent" value="0" inputmode="decimal" autocomplete="off">
+      </div>
+      <div>
+        <div class="label-row"><label for="prevTax">Налог за прошлый год, ₽</label><button type="button" class="help-btn" data-help="prev">?</button></div>
+        <input type="text" id="prevTax" placeholder="необязательно" inputmode="decimal" autocomplete="off">
+      </div>
+    </div>
+
+    <div id="flatBlock" style="margin-top:12px">
+      <div class="label-row"><label>Содержание жилья</label><button type="button" class="help-btn" data-help="maint">?</button></div>
+      <div class="row">
+        <div><label for="maintenanceMonthly">Общая сумма за месяц, ₽</label><input type="text" id="maintenanceMonthly" placeholder="например, 2500" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="maintenanceRate">Ставка, ₽/м²</label><input type="text" id="maintenanceRate" placeholder="например, 31.5" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="label-row"><label>Капремонт</label><button type="button" class="help-btn" data-help="cap">?</button></div>
+      <div class="row">
+        <div><label for="capitalMonthly">Общая сумма за месяц, ₽</label><input type="text" id="capitalMonthly" placeholder="например, 950" inputmode="decimal" autocomplete="off"></div>
+        <div><label for="capitalRate">Ставка, ₽/м²</label><input type="text" id="capitalRate" placeholder="например, 15.94" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <div id="houseBlock" class="hidden" style="margin-top:12px">
+      <label for="landTax">Земельный налог, ₽/год</label>
+      <input type="text" id="landTax" value="3000" inputmode="decimal" autocomplete="off">
+    </div>
+
+    <div class="actions">
+      <button id="btnCalc">Рассчитать</button>
+      <button id="btnPrint" class="gray">Печать / PDF</button>
+      <button id="btnSave" class="gray">Сохранить данные</button>
+      <button id="btnClear" class="gray">Очистить сохранение</button>
+      <span id="saveStatus" class="status"></span>
+    </div>
+  </div>
+
+  <div class="card result" id="result"></div>
+
+  <p class="note">Ставки и тарифы — ориентировочные. Точные значения уточняйте в квитанции, ГИС ЖКХ и на сайте ФНС. Ограничение роста +10% применяется к начисленному налогу по сравнению с предыдущим годом. <span id="jsStatus" style="color:#16a34a"></span></p>
+</div>
+
+<div id="helpModal" class="help-modal hidden">
+  <div class="help-content">
+    <div class="help-head"><h2 id="helpTitle"></h2><button type="button" id="btnZoom" class="zoom-btn">Увеличить текст</button></div>
+    <div id="helpBody" class="help-scroll"></div>
+    <button type="button" id="helpClose" class="help-close">Понятно</button>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <p id="modalText"></p>
+    <div class="modal-buttons"><button id="btnKeepMonthly"></button><button id="btnKeepRate" class="btn-secondary"></button></div>
+  </div>
+</div>
+
+</body>
+</html>
